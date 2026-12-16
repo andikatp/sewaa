@@ -1,11 +1,13 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 function App() {
   return (
-    <>
-      <center className="w-full h-screen flex justify-center items-center">
-        <h1 className="bg-red-500 p-4">Testing</h1>
-      </center>
-    </>
-  )
+    <Router>
+      <Routes>
+        <Route path="/" element={<div>Testing</div>} />
+      </Routes>
+    </Router>
+  );
 }
 
-export default App
+export default App;
