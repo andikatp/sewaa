@@ -1,0 +1,72 @@
+model PropertyCategory {
+  id   String @id @default(uuid())
+  name String
+
+  properties Property[]
+
+  @@map("property_categories")
+}
+
+model Property {
+  id          String   @id @default(uuid())
+  tenantId    String
+  categoryId  String
+  name        String
+  description String
+  picture     String
+  city        String
+  createdAt   DateTime @default(now())
+
+  tenant   User             @relation("TenantProperties", fields: [tenantId], references: [id])
+  category PropertyCategory @relation(fields: [categoryId], references: [id])
+  rooms    Room[]
+  reviews  Review[]
+
+  @@map("properties")
+}
+
+model Room {
+  id          String @id @default(uuid())
+  propertyId  String
+  name        String
+  basePrice   Int
+  description String
+  capacity    Int
+
+  property        Property           @relation(fields: [propertyId], references: [id])
+  availabilities  RoomAvailability[]
+  peakSeasonRates PeakSeasonRate[]
+  bookings        Booking[]
+
+  @@map("rooms")
+}
+
+model RoomAvailability {
+  id          String   @id @default(uuid())
+  roomId      String
+  date        DateTime @db.Date
+  isAvailable Boolean
+
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId, date])
+  @@map("room_availability")
+}
+
+model PeakSeasonRate {
+  id              String         @id @default(uuid())
+  roomId          String
+  startDate       DateTime       @db.Date
+  endDate         DateTime       @db.Date
+  adjustmentType  AdjustmentType
+  adjustmentValue Int
+
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@map("peak_season_rates")
+}
+
+enum AdjustmentType {
+  NOMINAL
+  PERCENTAGE
+}

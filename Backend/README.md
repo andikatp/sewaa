@@ -46,7 +46,7 @@ Buka file `.env` dan masukkan connection string database Neon PostgreSQL milikmu
 
 ```env
 PORT=5000
-APP_VERSION=0.0.1
+APP_VERSION=1.0.0
 # Postgres — your database connection
 DATABASE_URL="YOUR_DATABASE_URL"
 DATABASE_URL_POOLED="YOUR_DATABASE_URL_POOLED"
@@ -55,7 +55,7 @@ SESSION_SECRET=your-secret-key
 CLIENT_ORIGIN=http://localhost:3000,http://localhost:5000
 # Resend Email Config
 RESEND_API_KEY="re_your_api_key_here"
-EMAIL_FROM="EventMgmt <noreply@yourdomain.com>"
+EMAIL_FROM="sewaa <noreply@yourdomain.com>"
 # Cloudinary Config
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
@@ -64,18 +64,17 @@ CLOUDINARY_API_SECRET=your_api_secret
 
 ### 4. Sinkronisasi Database & Generate Prisma Client
 
-Project ini menggunakan Prisma 7 dengan konfigurasi multi-file (`prisma7.config.ts`). Jalankan script berikut:
+Project ini menggunakan Prisma 7 dengan konfigurasi `prisma7.config.ts` dan multi-file schema di folder `prisma/`. Jalankan perintah berikut:
 
 ```bash
 # 1. Generate Prisma Client TypeScript
-bun prisma db push
+bunx prisma generate --config prisma7.config.ts --schema prisma
 
-# 2. Push schema model ke database Neon (jika dibutuhkan)
-bun x prisma db push --config prisma7.config.ts
+# 2. Buat dan terapkan migrasi database dari perubahan schema
+bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>
 
-# 3. Generate Prisma Client TypeScript (jika dibutuhkan)
-bun prisma generate
-bun prisma db push
+# (Opsional) Push schema langsung ke database Neon tanpa file migrasi
+bunx prisma db push --config prisma7.config.ts --schema prisma
 ```
 
 ### 5. Jalankan Development Server
@@ -86,25 +85,27 @@ bun dev
 
 Server akan aktif di: **`http://localhost:5000`** 🚀
 
-Dokumentasi Interaktif API (Swagger UI) dapat diakses di:
-👉 **`http://localhost:5000/docs`**
+Health check endpoint tersedia di:
+  **`http://localhost:5000/health`**
 
-## 🛠️ Daftar Perintah Berguna (Cheatsheet)
+## Daftar Perintah Berguna (Cheatsheet)
 
-| `bun dev`                                         | Menjalankan server dalam mode _watch_ (auto-reload saat ada perubahan kode)                                      |
-| `bun test`                                        | Menjalankan seluruh test suite                                                                                   |
-| `bun run lint`                                    | Menjalankan OXLint untuk cek kualitas kode                                                                       |
-| `bunx knip`                                       | Mendeteksi unused exports, files, dan dependencies di seluruh project                                            |
-| `bunx prisma migrate dev --name <nama-perubahan>` | Membuat file migrasi dari perubahan schema.prisma, lalu menerapkannya ke database (workflow utama)               |
-| `bunx prisma generate`                            | Men-generate ulang TypeScript client setiap kali `schema.prisma` diubah                                          |
-| `bunx prisma migrate deploy`                      | Menerapkan migrasi yang belum jalan, tanpa membuat migrasi baru (setelah pull dari GitHub, dan untuk production) |
-| `bunx prisma migrate reset`                       | Reset database development: hapus semua data, lalu terapkan ulang semua migrasi dari awal                        |
-| `bunx prisma db push`                             | Sinkronisasi schema model di `schema.prisma` langsung ke database Neon                                           |
-| `bunx prisma studio`                              | Membuka web GUI visual untuk melihat dan mengedit data di browser                                                |
+| Perintah | Deskripsi |
+| :--- | :-------- |
+| `bun dev` | Menjalankan server dalam mode _watch_ (auto-reload saat ada perubahan kode) |
+| `bun run lint` | Menjalankan OXLint untuk cek kualitas kode |
+| `bun run lint:fix` | Menjalankan OXLint dengan auto-fix |
+| `bunx knip` | Mendeteksi unused exports, files, dan dependencies di seluruh project |
+| `bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>` | Membuat file migrasi dari perubahan schema, lalu menerapkannya ke database (workflow utama) |
+| `bunx prisma generate --config prisma7.config.ts --schema prisma` | Men-generate ulang TypeScript client setiap kali schema diubah |
+| `bunx prisma migrate deploy --config prisma7.config.ts --schema prisma` | Menerapkan migrasi yang belum jalan, tanpa membuat migrasi baru (setelah pull dari GitHub, dan untuk production) |
+| `bunx prisma migrate reset --config prisma7.config.ts --schema prisma` | Reset database development: hapus semua data, lalu terapkan ulang semua migrasi dari awal |
+| `bunx prisma db push --config prisma7.config.ts --schema prisma` | Sinkronisasi schema model langsung ke database Neon |
+| `bunx prisma studio --config prisma7.config.ts --schema prisma` | Membuka web GUI visual untuk melihat dan mengedit data di browser |
 
 ---
 
-## 🔍 Code Quality Tools
+## Code Quality Tools
 
 | Tool | Deskripsi |
 | :--- | :-------- |
@@ -116,31 +117,21 @@ Dokumentasi Interaktif API (Swagger UI) dapat diakses di:
 bunx knip
 ```
 
-## 📁 Struktur Direktori
+## Struktur Direktori
 
 ```text
 ├── prisma/
-│   ├── models/               # Definisi model modular (user, reward, coupon)
+│   ├── models/               # Definisi model modular (booking, property, user)
 │   └── schema.prisma         # Konfigurasi generator & datasource
-├── public/                   # Asset publik statis
 ├── src/
-│   ├── configs/              # Konfigurasi aplikasi (app, mail, session, cloudinary)
-│   ├── controllers/          # Handler logika request & response
-│   ├── db/
-│   │   └── index.ts          # Inisialisasi koneksi Prisma Client & Neon adapter
-│   ├── docs/                 # Spesifikasi OpenAPI & Swagger UI
-│   ├── errors/               # Custom application error classes (AppError, 401, 403, 404, dll)
+│   ├── configs/              # Konfigurasi aplikasi & koneksi database (app, db)
 │   ├── generated/            # Output Prisma Client (auto-generated, gitignored)
-│   ├── interfaces/           # Tipe data & DTO TypeScript
-│   ├── libs/                 # Utility external library (logger, mailer)
-│   ├── middlewares/          # Express middlewares (auth, errorHandler, rateLimiter, upload)
-│   ├── routes/               # Definisi router Express & endpoint API
-│   ├── services/             # Logika bisnis (auth, user, reward, cloudinary)
-│   ├── utils/                # Utility helper (image compression, response formatting, otp)
-│   ├── validations/          # Validasi skema Zod (auth, user)
-│   └── app.ts                # Express application entry point
-├── tests/                    # Unit & integration test suites (Bun test)
+│   ├── libs/                 # Utility external library (logger)
+│   ├── app.ts                # Konfigurasi Express application & middleware
+│   └── server.ts             # Server entry point & graceful shutdown
 ├── .env.example              # Template environment variables
+├── knip.json                 # Konfigurasi Knip
 ├── package.json
+├── prisma7.config.ts         # Konfigurasi Prisma 7 CLI
 └── tsconfig.json
 ```

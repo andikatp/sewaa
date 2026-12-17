@@ -1,0 +1,29 @@
+enum Role {
+  USER
+  TENANT
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  FACEBOOK
+  X
+}
+
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String?
+  role         Role
+  provider     AuthProvider @default(EMAIL)
+  verifiedAt   DateTime?
+  avatarUrl    String?
+  createdAt    DateTime     @default(now())
+
+  properties Property[] @relation("TenantProperties")
+  bookings   Booking[]
+  reviews    Review[]
+
+  @@map("users")
+}
