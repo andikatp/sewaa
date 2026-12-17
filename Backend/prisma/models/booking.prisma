@@ -1,0 +1,54 @@
+model Booking {
+  id              String        @id @default(uuid())
+  orderNumber     String        @unique
+  userId          String
+  roomId          String
+  checkInDate     DateTime      @db.Date
+  durationNights  Int
+  totalPrice      Int
+  status          BookingStatus @default(WAITING_FOR_PAYMENT)
+  paymentDeadline DateTime
+  createdAt       DateTime      @default(now())
+
+  user         User          @relation(fields: [userId], references: [id])
+  room         Room          @relation(fields: [roomId], references: [id])
+  paymentProof PaymentProof?
+  review       Review?
+
+  @@map("bookings")
+}
+
+model PaymentProof {
+  id         String   @id @default(uuid())
+  bookingId  String   @unique
+  fileUrl    String
+  uploadedAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("payment_proofs")
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  bookingId   String   @unique
+  userId      String
+  propertyId  String
+  comment     String
+  tenantReply String?
+  createdAt   DateTime @default(now())
+
+  booking  Booking  @relation(fields: [bookingId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+
+  @@map("reviews")
+}
+
+enum BookingStatus {
+  WAITING_FOR_PAYMENT
+  WAITING_FOR_PAYMENT_CONFIRMATION
+  PROCESSING
+  CANCELED
+  COMPLETED
+}
