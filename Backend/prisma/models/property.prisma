@@ -33,24 +33,23 @@ model Room {
   description String
   capacity    Int
 
-  property        Property           @relation(fields: [propertyId], references: [id])
-  availabilities  RoomAvailability[]
+  property        Property          @relation(fields: [propertyId], references: [id])
+  availabilities  RoomBlockedDate[]
   peakSeasonRates PeakSeasonRate[]
   bookings        Booking[]
 
   @@map("rooms")
 }
 
-model RoomAvailability {
-  id          String   @id @default(uuid())
-  roomId      String
-  date        DateTime @db.Date
-  isAvailable Boolean
+model RoomBlockedDate {
+  id     String   @id @default(uuid())
+  roomId String
+  date   DateTime @db.Date
 
   room Room @relation(fields: [roomId], references: [id])
 
   @@unique([roomId, date])
-  @@map("room_availability")
+  @@map("room_blocked_dates")
 }
 
 model PeakSeasonRate {
