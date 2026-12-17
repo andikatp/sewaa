@@ -27,15 +27,14 @@ export async function createTransaction(userId: string, data: BookingInput) {
         throw new Error("Room does not exist");
     }
 
-    const isRoomAvailable = await prisma.roomAvailability.findFirst({
+    const isRoomBlocked = await prisma.roomBlockedDate.findFirst({
         where: {
             roomId: roomId,
             date: { gte: checkInDate, lt: checkOutDate },
-            isAvailable: true,
         }
     })
 
-    if (!isRoomAvailable) {
+    if (isRoomBlocked) {
         throw new Error("Room is not available");
     }
 
