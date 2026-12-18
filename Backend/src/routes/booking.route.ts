@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   bookingHandler,
+  cancelBookingHandler,
   getBookingByIdHandler,
   getCustomerBookingsHandler,
 } from "../controllers/booking.controller";
@@ -35,6 +36,13 @@ router.get(
   // TODO: add auth middleware
   requireRole(Role.USER, Role.TENANT),
   getBookingByIdHandler,
+);
+
+router.patch(
+  "/:bookingId/cancel",
+  // TODO: add auth middleware
+  requireRole(Role.USER),
+  cancelBookingHandler,
 );
 
 export default router;

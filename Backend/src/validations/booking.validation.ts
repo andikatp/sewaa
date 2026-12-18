@@ -14,7 +14,7 @@ export const getCustomerTransactionsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),
   status: z.enum(BookingStatus).optional(),
-  checkInDate: z.coerce.date("Invalid check in date.").optional(),
+  bookingDate: z.coerce.date("Invalid date.").optional(),
   orderNumber: z.string().trim().min(1).optional(),
 });
 

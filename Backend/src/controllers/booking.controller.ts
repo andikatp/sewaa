@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   bookingService,
+  cancelBookingService,
   getBookingByIdService,
   getCustomerBookingsService,
 } from "../services/booking.service";
@@ -21,4 +22,9 @@ export async function getCustomerBookingsHandler(req: Request, res: Response) {
 export async function getBookingByIdHandler(req: Request<{ bookingId: string }>, res: Response) {
   const booking = await getBookingByIdService(req.params.bookingId, req.user!.id, req.user!.role);
   return sendSuccess(res, 200, "Booking retrieved successfully", booking);
+}
+
+export async function cancelBookingHandler(req: Request<{ bookingId: string }>, res: Response) {
+  const booking = await cancelBookingService(req.params.bookingId, req.user!.id);
+  return sendSuccess(res, 200, "Booking canceled successfully", booking);
 }

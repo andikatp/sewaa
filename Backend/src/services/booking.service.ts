@@ -1,6 +1,6 @@
 import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
-import { Prisma, Role } from "../generated/prisma/client";
+import { BookingStatus, Prisma, Role } from "../generated/prisma/client";
 import { generateBookingId } from "../utils/booking.id.generator";
 import { addUtcDays, getStayDates, toUtcDateOnly } from "../utils/date.utils";
 import type { BookingInput, GetCustomerTransactionsQuery } from "../validations/booking.validation";
@@ -138,7 +138,7 @@ export async function getCustomerBookingsService(
   userId: string,
   query: Partial<GetCustomerTransactionsQuery> = {},
 ) {
-  const { page = 1, limit = 10, status, checkInDate, orderNumber } = query;
+  const { page = 1, limit = 10, status, bookingDate, orderNumber } = query;
   const skip = (page - 1) * limit;
 
   const where: Prisma.BookingWhereInput = {
@@ -146,8 +146,8 @@ export async function getCustomerBookingsService(
     ...(status && {
       status,
     }),
-    ...(checkInDate && {
-      checkInDate: toUtcDateOnly(checkInDate),
+    ...(bookingDate && {
+      checkInDate: toUtcDateOnly(bookingDate),
     }),
     ...(orderNumber && {
       orderNumber: {
@@ -160,6 +160,23 @@ export async function getCustomerBookingsService(
   const [bookings, total] = await Promise.all([
     prisma.booking.findMany({
       where,
+      include: {
+        room: {
+          select: {
+            id: true,
+            name: true,
+            basePrice: true,
+            property: {
+              select: {
+                id: true,
+                name: true,
+                city: true,
+                picture: true,
+              },
+            },
+          },
+        },
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -189,8 +206,13 @@ export async function getBookingByIdService(bookingId: string, userId: string, r
       ...(role === Role.USER ? { userId } : { room: { property: { tenantId: userId } } }),
     },
     include: {
-      room: true,
+      room: {
+        include: {
+          property: true,
+        },
+      },
       paymentProof: true,
+      review: true,
     },
   });
 
@@ -199,4 +221,40 @@ export async function getBookingByIdService(bookingId: string, userId: string, r
   }
 
   return booking;
+}
+
+export async function cancelBookingService(bookingId: string, userId: string) {
+  return prisma.$transaction(async (trx) => {
+    const booking = await trx.booking.findFirst({
+      where: {
+        id: bookingId,
+        userId,
+      },
+    });
+
+    if (!booking) {
+      throw new NotFoundError("Booking not found");
+    }
+
+    if (booking.status !== BookingStatus.WAITING_FOR_PAYMENT) {
+      throw new ConflictError("Booking cannot be canceled");
+    }
+
+    const updated = await trx.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: BookingStatus.WAITING_FOR_PAYMENT,
+      },
+      data: {
+        status: BookingStatus.CANCELED,
+      },
+    });
+
+    if (updated.count === 0) {
+      throw new ConflictError("Booking cannot be canceled");
+    }
+
+    return await trx.booking.findUnique({ where: { id: bookingId } });
+  });
 }
