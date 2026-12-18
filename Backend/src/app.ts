@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { APP_CONFIG } from "./configs/app.config.ts";
+import { errorHandler } from "./middlewares/error.middleware.ts";
+import routes from "./routes/index.ts";
 
 const app = express();
 app.use(express.json());
@@ -52,5 +54,7 @@ app.get("/", (_req, res) => {
         version: APP_CONFIG.version,
     });
 });
+app.use("/api/v1", routes);
+app.use(errorHandler);
 
 export default app;
