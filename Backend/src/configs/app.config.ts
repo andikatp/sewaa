@@ -1,7 +1,7 @@
 import packageJson from "../../package.json";
 
 export const APP_CONFIG = {
-    name: packageJson.name || "sewaa",
-    version: process.env.APP_VERSION || "1.0.0",
-    port: Number(process.env.PORT) || 5000,
+  name: packageJson.name || "sewaa",
+  version: process.env.APP_VERSION || "1.0.0",
+  port: Number(process.env.PORT) || 5000,
 } as const;

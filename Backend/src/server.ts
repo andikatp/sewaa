@@ -4,40 +4,40 @@ import { prisma } from "./configs/db.config.ts";
 import { logger } from "./libs/logger.ts";
 
 const server = app.listen(APP_CONFIG.port, "0.0.0.0", () => {
-    logger.info(
-        `Server running on http://localhost:${APP_CONFIG.port} (Version: ${APP_CONFIG.version})`,
-    );
+  logger.info(
+    `Server running on http://localhost:${APP_CONFIG.port} (Version: ${APP_CONFIG.version})`,
+  );
 });
 
 let isShuttingDown = false;
 const shutdown = (signal: string, exitCode = 0) => {
-    if (isShuttingDown) return;
-    isShuttingDown = true;
+  if (isShuttingDown) return;
+  isShuttingDown = true;
 
-    logger.info(`${signal} received - shutting down gracefully...`);
-    const forceExitTimer = setTimeout(() => {
-        logger.error("Graceful shutdown timed out - forcing exit.");
-        process.exit(exitCode || 1);
-    }, 10_000);
-    forceExitTimer.unref();
+  logger.info(`${signal} received - shutting down gracefully...`);
+  const forceExitTimer = setTimeout(() => {
+    logger.error("Graceful shutdown timed out - forcing exit.");
+    process.exit(exitCode || 1);
+  }, 10_000);
+  forceExitTimer.unref();
 
-    server.close(async () => {
-        try {
-            await prisma.$disconnect();
-            logger.info("Server closed.");
-        } catch (err) {
-            logger.error("Error disconnecting Prisma:", err);
-            exitCode = 1;
-        } finally {
-            clearTimeout(forceExitTimer);
-            process.exit(exitCode);
-        }
-    });
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+      logger.info("Server closed.");
+    } catch (err) {
+      logger.error("Error disconnecting Prisma:", err);
+      exitCode = 1;
+    } finally {
+      clearTimeout(forceExitTimer);
+      process.exit(exitCode);
+    }
+  });
 };
 
 process.on("SIGTERM", () => shutdown("SIGTERM", 0));
 process.on("SIGINT", () => shutdown("SIGINT", 0));
 process.on("unhandledRejection", (reason) => {
-    logger.error("Unhandled promise rejection:", reason);
-    shutdown("unhandledRejection", 1);
+  logger.error("Unhandled promise rejection:", reason);
+  shutdown("unhandledRejection", 1);
 });

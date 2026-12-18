@@ -1,17 +1,40 @@
 import { Router } from "express";
-import { bookingHandler } from "../controllers/booking.controller";
+import {
+  bookingHandler,
+  getBookingByIdHandler,
+  getCustomerBookingsHandler,
+} from "../controllers/booking.controller";
 import { Role } from "../generated/prisma/enums";
 import { requireRole } from "../middlewares/auth.middleware";
-import { validateBody } from "../middlewares/validate.middleware";
-import { bookingSchema } from "../validations/booking.validation";
+import { validateBody, validateQuery } from "../middlewares/validate.middleware";
+import {
+  bookingSchema,
+  getCustomerTransactionsQuerySchema,
+} from "../validations/booking.validation";
 
 const router = Router();
 
 router.post(
-    "/",
-    requireRole(Role.USER),
-    validateBody(bookingSchema),
-    bookingHandler,
+  "/",
+  // TODO: add auth middleware
+  requireRole(Role.USER),
+  validateBody(bookingSchema),
+  bookingHandler,
+);
+
+router.get(
+  "/",
+  // TODO: add auth middleware
+  requireRole(Role.USER),
+  validateQuery(getCustomerTransactionsQuerySchema),
+  getCustomerBookingsHandler,
+);
+
+router.get(
+  "/:bookingId",
+  // TODO: add auth middleware
+  requireRole(Role.USER, Role.TENANT),
+  getBookingByIdHandler,
 );
 
 export default router;
