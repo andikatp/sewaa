@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Logo from "../../src/assets/logo.svg";
+import Logo from "../../assets/logo.svg";
 
 function Navbar() {
   const isLoggedIn = false; // sementara
