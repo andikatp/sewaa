@@ -1,8 +1,12 @@
 import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
+import type { Prisma } from "../generated/prisma/client";
 import { generateBookingId } from "../utils/booking.id.generator";
 import { addUtcDays, getStayDates, toUtcDateOnly } from "../utils/date.utils";
-import type { BookingInput } from "../validations/booking.validation";
+import type {
+    BookingInput,
+    GetCustomerTransactionsQuery,
+} from "../validations/booking.validation";
 
 export async function bookingService(userId: string, data: BookingInput) {
     const { roomId, checkInDate, durationNights } = data;
@@ -110,4 +114,41 @@ export async function bookingService(userId: string, data: BookingInput) {
         },
         { isolationLevel: "Serializable" }
     );
+}
+
+export async function getCustomerTransactionsService(
+    userId: string,
+    query: Partial<GetCustomerTransactionsQuery> = {},
+) {
+    const { page = 1, limit = 10, status, checkInDate, orderNumber } = query;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.BookingWhereInput = {
+        userId,
+        ...(status && { status }),
+        ...(checkInDate && { checkInDate: toUtcDateOnly(checkInDate) }),
+        ...(orderNumber && {
+            orderNumber: { contains: orderNumber, mode: "insensitive" },
+        }),
+    };
+
+    const [bookings, total] = await Promise.all([
+        prisma.booking.findMany({
+            where,
+            orderBy: { createdAt: "desc" },
+            skip,
+            take: limit,
+        }),
+        prisma.booking.count({ where }),
+    ]);
+
+    return {
+        bookings,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
 }
