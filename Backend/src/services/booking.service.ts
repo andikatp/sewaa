@@ -2,6 +2,7 @@ import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { BookingStatus, Prisma, Role } from "../generated/prisma/client";
 import { generateBookingId } from "../utils/booking.id.generator";
+import { uploadImageToCloudinary } from "../utils/cloudinary";
 import { addUtcDays, getStayDates, toUtcDateOnly } from "../utils/date.utils";
 import type { BookingInput, GetCustomerTransactionsQuery } from "../validations/booking.validation";
 
@@ -256,5 +257,76 @@ export async function cancelBookingService(bookingId: string, userId: string) {
     }
 
     return await trx.booking.findUnique({ where: { id: bookingId } });
+  });
+}
+
+export async function uploadPaymentProofService(
+  bookingId: string,
+  userId: string,
+  fileBuffer: Buffer,
+) {
+  const existing = await prisma.booking.findFirst({
+    where: {
+      id: bookingId,
+      userId,
+    },
+    include: {
+      paymentProof: true,
+    },
+  });
+
+  if (!existing) {
+    throw new NotFoundError("Booking not found");
+  }
+
+  if (existing.paymentProof) {
+    throw new ConflictError("Payment proof has already been uploaded");
+  }
+
+  if (existing.status !== BookingStatus.WAITING_FOR_PAYMENT) {
+    throw new ConflictError("Payment proof cannot be uploaded for this booking");
+  }
+
+  const now = new Date();
+  if (now > existing.paymentDeadline) {
+    await prisma.booking.update({
+      where: { id: bookingId },
+      data: { status: BookingStatus.CANCELED },
+    });
+    throw new ConflictError("Payment deadline has passed. Booking has been canceled.");
+  }
+
+  const uploaded = await uploadImageToCloudinary(fileBuffer, {
+    folder: "sewaa/payment-proofs",
+  });
+
+  return await prisma.$transaction(async (trx) => {
+    const updated = await trx.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: BookingStatus.WAITING_FOR_PAYMENT,
+        paymentDeadline: { gte: new Date() },
+      },
+      data: {
+        status: BookingStatus.WAITING_FOR_PAYMENT_CONFIRMATION,
+      },
+    });
+
+    if (updated.count === 0) {
+      throw new ConflictError("Payment proof cannot be uploaded for this booking");
+    }
+
+    await trx.paymentProof.create({
+      data: {
+        bookingId,
+        fileUrl: uploaded.secure_url,
+      },
+    });
+
+    return await trx.booking.findUnique({
+      where: { id: bookingId },
+      include: { paymentProof: true },
+    });
   });
 }

@@ -4,9 +4,11 @@ import {
   cancelBookingHandler,
   getBookingByIdHandler,
   getCustomerBookingsHandler,
+  uploadPaymentProofHandler,
 } from "../controllers/booking.controller";
 import { Role } from "../generated/prisma/enums";
 import { requireRole } from "../middlewares/auth.middleware";
+import { uploadPaymentProof } from "../middlewares/upload.middleware";
 import { validateBody, validateQuery } from "../middlewares/validate.middleware";
 import {
   bookingSchema,
@@ -43,6 +45,14 @@ router.patch(
   // TODO: add auth middleware
   requireRole(Role.USER),
   cancelBookingHandler,
+);
+
+router.post(
+  "/:bookingId/payment-proof",
+  // TODO: add auth middleware
+  requireRole(Role.USER),
+  uploadPaymentProof,
+  uploadPaymentProofHandler,
 );
 
 export default router;
