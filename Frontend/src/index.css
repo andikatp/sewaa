@@ -1,22 +1,119 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap");
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-@theme {
-  --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-secondary: #f59e0b;
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #64748b;
+/* 1. Token Tailwind (nama utility -> variabel di :root) */
+@theme inline {
+  /* Font */
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Warna dasar shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Chart (laporan penjualan) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar (dashboard tenant) */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Token khas Sewaa */
+  --color-primary-hover: var(--primary-hover);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* 2. Palet Tema */
+:root {
+  /* Inti palet */
+  --primary: #0f766e; /* Deep Teal (Teal 700) */
+  --primary-hover: #115e59; /* Darker Teal (Teal 800) */
+  --secondary: #f59e0b; /* Warm Amber (Amber 500) */
+  --background: #f8fafc; /* Soft Ice (Slate 50) */
+  --card: #ffffff; /* Surface / Pure White */
+  --foreground: #0f172a; /* Text Primary (Slate 900) */
+  --muted-foreground: #64748b; /* Text Secondary (Slate 500) */
+
+  /* Pasangan teks di atas warna inti */
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #0f172a;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Netral turunan dari skala Slate */
+  --muted: #f1f5f9; /* Slate 100 */
+  --border: #e2e8f0; /* Slate 200 */
+  --input: #e2e8f0;
+  --accent: #f0fdfa; /* Teal 50, hover item menu */
+  --accent-foreground: #0f172a;
+  --ring: #0f766e; /* Focus ring = primary */
+
+  /* Status untuk pesan error*/
+  --destructive: #dc2626; /* Red 600*/
+
+  /* Chart */
+  --chart-1: #0f766e;
+  --chart-2: #f59e0b;
+  --chart-3: #115e59;
+  --chart-4: #64748b;
+  --chart-5: #0f172a;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0fdfa;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0f766e;
+
+  --radius: 0.625rem;
+}
+
+/* 3. Base */
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
   body {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    background-color: var(--color-background);
-    color: var(--color-text-primary);
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }

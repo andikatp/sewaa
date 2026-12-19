@@ -1,40 +1,43 @@
 import { Link } from "react-router-dom";
-import Logo from "../../assets/logo.svg";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import Logo from "@/assets/logo.svg";
+import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
-function Navbar() {
+export default function Navbar() {
   const isLoggedIn = false; // sementara
+  const hidden = useHideOnScroll();
 
   return (
-    <nav className="sticky top-0 z-50 bg-background text-surface shadow-md">
+    <nav
+      aria-label="Navigasi utama"
+      className={cn(
+        "sticky top-0 z-50 bg-card border-b border-border shadow-sm",
+        "transition-transform duration-300 motion-reduce:transition-none",
+        "focus-within:translate-y-0",
+        hidden && "-translate-y-full",
+      )}>
       <div className="flex items-center justify-between h-14 px-4">
-        {/* Logo */}
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 font-bold tracking-tight text-primary shrink-0">
-          <img src={Logo} alt="Sewaa logo" className="h-6 w-6 object-contain" />
+          className="inline-flex items-center gap-1.5 font-extrabold tracking-tight text-primary shrink-0">
+          <img src={Logo} alt="" className="h-6 w-6 object-contain" />
           <span className="text-xl">
             Sewaa<span className="text-secondary">.</span>
           </span>
         </Link>
 
-        {/* Auth */}
         <div className="flex items-center gap-2 shrink-0">
           {isLoggedIn ? (
-            <Link
-              to="/profile"
-              className="inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-sm font-medium bg-primary-hover active:bg-surface active:text-primary">
+            <Link to="/profile" className={buttonVariants()}>
               Profile
             </Link>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center h-9 px-3 rounded-lg text-sm font-medium text-text-primary active:bg-primary-hover active:text-background">
+              <Link to="/login" className={buttonVariants({ variant: "outline" })}>
                 Login
               </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center h-9 px-3.5 rounded-lg text-sm font-semibold bg-secondary text-text-primary active:opacity-80">
+              <Link to="/register" className={buttonVariants({ variant: "secondary" })}>
                 Register
               </Link>
             </>
@@ -44,5 +47,3 @@ function Navbar() {
     </nav>
   );
 }
-
-export default Navbar;
