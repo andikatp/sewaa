@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Logo from "@/assets/logo.svg";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
-export default function Navbar() {
+function Navbar() {
   const isLoggedIn = false; // sementara
   const hidden = useHideOnScroll();
 
@@ -47,3 +47,5 @@ export default function Navbar() {
     </nav>
   );
 }
+
+export default Navbar;
