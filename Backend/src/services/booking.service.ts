@@ -1,16 +1,17 @@
 import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { BookingStatus, Prisma, Role } from "../generated/prisma/client";
+import { logger } from "../libs/logger";
 import { generateBookingId } from "../utils/booking.id.generator";
-import { uploadImageToCloudinary } from "../utils/cloudinary";
-import { addUtcDays, getStayDates, toUtcDateOnly } from "../utils/date.utils";
+import { deleteImageFromCloudinary, uploadImageToCloudinary } from "../utils/cloudinary";
+import { addUtcDays, getStayDates, toUtcDateOnly, toWibDateOnly } from "../utils/date.utils";
 import type { BookingInput, GetCustomerTransactionsQuery } from "../validations/booking.validation";
 
 export async function bookingService(userId: string, data: BookingInput) {
   const { roomId, checkInDate, durationNights } = data;
 
   const now = new Date();
-  const today = toUtcDateOnly(now);
+  const today = toWibDateOnly(now);
   const normalizedCheckIn = toUtcDateOnly(checkInDate);
 
   if (normalizedCheckIn < today) {
@@ -94,6 +95,9 @@ export async function bookingService(userId: string, data: BookingInput) {
           endDate: {
             gte: normalizedCheckIn,
           },
+        },
+        orderBy: {
+          startDate: "desc",
         },
       });
 
@@ -300,33 +304,42 @@ export async function uploadPaymentProofService(
     folder: "sewaa/payment-proofs",
   });
 
-  return await prisma.$transaction(async (trx) => {
-    const updated = await trx.booking.updateMany({
-      where: {
-        id: bookingId,
-        userId,
-        status: BookingStatus.WAITING_FOR_PAYMENT,
-        paymentDeadline: { gte: new Date() },
-      },
-      data: {
-        status: BookingStatus.WAITING_FOR_PAYMENT_CONFIRMATION,
-      },
-    });
+  try {
+    return await prisma.$transaction(async (trx) => {
+      const updated = await trx.booking.updateMany({
+        where: {
+          id: bookingId,
+          userId,
+          status: BookingStatus.WAITING_FOR_PAYMENT,
+          paymentDeadline: { gte: new Date() },
+        },
+        data: {
+          status: BookingStatus.WAITING_FOR_PAYMENT_CONFIRMATION,
+        },
+      });
 
-    if (updated.count === 0) {
-      throw new ConflictError("Payment proof cannot be uploaded for this booking");
+      if (updated.count === 0) {
+        throw new ConflictError("Payment proof cannot be uploaded for this booking");
+      }
+
+      await trx.paymentProof.create({
+        data: {
+          bookingId,
+          fileUrl: uploaded.secure_url,
+        },
+      });
+
+      return await trx.booking.findUnique({
+        where: { id: bookingId },
+        include: { paymentProof: true },
+      });
+    });
+  } catch (err) {
+    try {
+      await deleteImageFromCloudinary(uploaded.public_id);
+    } catch (cleanupErr) {
+      logger.error("Failed to delete orphaned Cloudinary upload:", cleanupErr);
     }
-
-    await trx.paymentProof.create({
-      data: {
-        bookingId,
-        fileUrl: uploaded.secure_url,
-      },
-    });
-
-    return await trx.booking.findUnique({
-      where: { id: bookingId },
-      include: { paymentProof: true },
-    });
-  });
+    throw err;
+  }
 }
