@@ -17,5 +17,16 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
     },
+    dedupe: ["react", "react-dom", "@base-ui/react"],
+  },
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "@base-ui/react",
+      "@base-ui/react/button",
+      "@base-ui/react/field",
+      "@base-ui/react/dialog",
+    ],
   },
 });
