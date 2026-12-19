@@ -19,7 +19,7 @@ export async function bookingService(userId: string, data: BookingInput) {
   }
 
   const stayDates = getStayDates(normalizedCheckIn, durationNights);
-  const lastNight = stayDates[stayDates.length - 1]!;
+  const lastNight = stayDates.at(-1)!;
   const checkOutDate = addUtcDays(normalizedCheckIn, durationNights);
 
   return await prisma.$transaction(
@@ -228,7 +228,7 @@ export async function getBookingByIdService(bookingId: string, userId: string, r
   return booking;
 }
 
-export async function cancelBookingService(bookingId: string, userId: string) {
+export function cancelBookingService(bookingId: string, userId: string) {
   return prisma.$transaction(async (trx) => {
     const booking = await trx.booking.findFirst({
       where: {
