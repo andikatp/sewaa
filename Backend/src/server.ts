@@ -1,7 +1,10 @@
 import app from "./app.ts";
 import { APP_CONFIG } from "./configs/app.config.ts";
 import { prisma } from "./configs/db.config.ts";
+import { startExpireBookingsJob } from "./jobs/expire-bookings.job.ts";
 import { logger } from "./libs/logger.ts";
+
+const stopExpireBookingsJob = startExpireBookingsJob();
 
 const server = app.listen(APP_CONFIG.port, "0.0.0.0", () => {
   logger.info(
@@ -15,6 +18,7 @@ const shutdown = (signal: string, exitCode = 0) => {
   isShuttingDown = true;
 
   logger.info(`${signal} received - shutting down gracefully...`);
+  stopExpireBookingsJob();
   const forceExitTimer = setTimeout(() => {
     logger.error("Graceful shutdown timed out - forcing exit.");
     process.exit(exitCode || 1);
