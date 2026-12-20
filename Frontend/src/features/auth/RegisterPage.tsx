@@ -101,9 +101,13 @@ export default function RegisterPage() {
             type="button"
             variant={resend === "sent" ? "outline" : "default"}
             disabled={resend === "sending" || resend === "sent"}
-            onClick={() => {
+            onClick={async () => {
               if (resend === "sending" || resend === "sent") return;
-              onResend();
+              try {
+                await onResend();
+              } catch {
+                setResend("failed");
+              }
             }}
             className={
               resend === "sent"
@@ -114,7 +118,7 @@ export default function RegisterPage() {
               {
                 idle: "Kirim ulang email",
                 sending: "Mengirim...",
-                sent: "udah sent, masukin /verify?token=valid",
+                sent: "Email dikirim ulang",
                 failed: "Gagal, coba lagi",
               }[resend]
             }
