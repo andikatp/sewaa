@@ -168,7 +168,10 @@ export async function confirmPaymentBookingService(bookingId: string, tenantId: 
     );
   }
 
-  return confirmed;
+  return {
+    ...confirmed,
+    status: BookingStatus.PROCESSING,
+  };
 }
 
 export async function rejectPaymentBookingService(bookingId: string, tenantId: string) {
@@ -353,8 +356,7 @@ export async function cancelTenantBookingService(bookingId: string, tenantId: st
   }
 
   return {
-    id: canceled.id,
-    orderNumber: canceled.orderNumber,
+    ...canceled,
     status: BookingStatus.CANCELED,
   };
 }
