@@ -294,3 +294,107 @@ export async function sendBookingConfirmedEmail(payload: BookingConfirmedEmailPa
     text,
   });
 }
+
+function formatDateTimeWib(date: Date): string {
+  return `${new Intl.DateTimeFormat("en-ID", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }).format(date)} WIB`;
+}
+
+export type PaymentRejectedEmailPayload = {
+  to: string;
+  guestName: string;
+  orderNumber: string;
+  propertyName: string;
+  roomName: string;
+  paymentDeadline: Date;
+};
+
+export async function sendPaymentRejectedEmail(payload: PaymentRejectedEmailPayload) {
+  const { to, guestName, orderNumber, propertyName, roomName, paymentDeadline } = payload;
+
+  logger.info(`[PAYMENT REJECTED] Dispatching rejection email to: ${to} (${orderNumber})`);
+
+  const formattedDeadline = formatDateTimeWib(paymentDeadline);
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+      <div style="background: #991b1b; color: #ffffff; padding: 24px 28px;">
+        <p style="margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #fecaca;">Sewaa · Action Required</p>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600;">Payment Proof Rejected</h1>
+      </div>
+
+      <div style="padding: 28px; color: #334155; font-size: 14px; line-height: 1.6;">
+        <p style="margin: 0 0 16px;">Hi <strong>${escapeHtml(guestName)}</strong>,</p>
+        <p style="margin: 0 0 24px;">
+          The property owner could not verify your payment proof for booking <strong>${escapeHtml(orderNumber)}</strong>. Please upload a clear and valid payment proof before the deadline below so your booking is not automatically canceled.
+        </p>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px 20px; margin-bottom: 24px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <tr>
+              <td style="padding: 4px 0; color: #7f1d1d;">Order Number</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(orderNumber)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #7f1d1d;">Property</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(propertyName)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #7f1d1d;">Room</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(roomName)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #7f1d1d;">Status</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #b91c1c;">Waiting for Payment</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0 0; border-top: 1px solid #fecaca; font-weight: 600; color: #7f1d1d;">Payment Deadline</td>
+              <td style="padding: 8px 0 0; border-top: 1px solid #fecaca; text-align: right; font-weight: 700; color: #991b1b;">${escapeHtml(formattedDeadline)}</td>
+            </tr>
+          </table>
+        </div>
+
+        <p style="margin: 0 0 24px; font-size: 13px; color: #475569;">
+          Your previous payment proof has been removed. Open your booking in Sewaa to re-upload a new payment proof before the deadline.
+        </p>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+        <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+          If you have any questions about this rejection, please contact the property owner or Sewaa support.
+        </p>
+      </div>
+    </div>
+  `;
+
+  const text = [
+    `Payment Proof Rejected - Sewaa (${orderNumber})`,
+    "",
+    `Hi ${guestName},`,
+    `The property owner could not verify your payment proof for booking ${orderNumber}.`,
+    "Please upload a new, valid payment proof before the payment deadline so your booking is not canceled.",
+    "",
+    "BOOKING DETAILS",
+    `- Order Number: ${orderNumber}`,
+    `- Property: ${propertyName}`,
+    `- Room: ${roomName}`,
+    "- Status: Waiting for Payment",
+    `- Payment Deadline: ${formattedDeadline}`,
+    "",
+    "Your previous payment proof has been removed. Open your booking in Sewaa to re-upload.",
+  ].join("\n");
+
+  await sendEmail({
+    to,
+    subject: `Action Required: Payment Proof Rejected (${orderNumber}) - Sewaa`,
+    html,
+    text,
+  });
+}

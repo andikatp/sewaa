@@ -2,7 +2,7 @@ import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError } from "../errors";
 import { BookingStatus, Prisma } from "../generated/prisma/client";
 import { logger } from "../libs/logger";
-import { sendBookingConfirmedEmail } from "../libs/mailer";
+import { sendBookingConfirmedEmail, sendPaymentRejectedEmail } from "../libs/mailer";
 import { addUtcDays } from "../utils/date.utils";
 import { buildPaginationMeta, getPaginationParams } from "../utils/pagination.utils";
 import type { GetTenantBookings } from "../validations/tenant.validation";
@@ -165,4 +165,96 @@ export async function confirmPaymentBookingService(bookingId: string, tenantId: 
   }
 
   return confirmed;
+}
+
+export async function rejectPaymentBookingService(bookingId: string, tenantId: string) {
+  const rejected = await prisma.$transaction(async (trx) => {
+    const existing = await trx.booking.findFirst({
+      where: {
+        id: bookingId,
+        room: {
+          property: {
+            tenantId,
+          },
+        },
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        paymentDeadline: true,
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        room: {
+          select: {
+            name: true,
+            property: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Booking not found");
+    }
+
+    if (existing.status !== BookingStatus.WAITING_FOR_PAYMENT_CONFIRMATION) {
+      throw new ConflictError("Payment proof cannot be rejected for this booking");
+    }
+
+    const updated = await trx.booking.updateMany({
+      where: {
+        id: bookingId,
+        status: BookingStatus.WAITING_FOR_PAYMENT_CONFIRMATION,
+        room: {
+          property: {
+            tenantId,
+          },
+        },
+      },
+      data: {
+        status: BookingStatus.WAITING_FOR_PAYMENT,
+      },
+    });
+
+    if (updated.count === 0) {
+      throw new ConflictError("Payment proof cannot be rejected for this booking");
+    }
+
+    await trx.paymentProof.deleteMany({
+      where: { bookingId },
+    });
+
+    return existing;
+  });
+
+  try {
+    await sendPaymentRejectedEmail({
+      to: rejected.user.email,
+      guestName: rejected.user.name,
+      orderNumber: rejected.orderNumber,
+      propertyName: rejected.room.property.name,
+      roomName: rejected.room.name,
+      paymentDeadline: rejected.paymentDeadline,
+    });
+  } catch (err) {
+    logger.error(
+      `Payment proof for ${rejected.orderNumber} rejected, but failed to send rejection email to ${rejected.user.email}`,
+      err,
+    );
+  }
+
+  return {
+    ...rejected,
+    status: BookingStatus.WAITING_FOR_PAYMENT,
+    paymentProof: null,
+  };
 }
