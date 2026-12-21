@@ -5,6 +5,7 @@ import { logger } from "../libs/logger";
 import { generateBookingId } from "../utils/booking.id.generator";
 import { deleteImageFromCloudinary, uploadImageToCloudinary } from "../utils/cloudinary";
 import { addUtcDays, getStayDates, toUtcDateOnly, toWibDateOnly } from "../utils/date.utils";
+import { buildPaginationMeta, getPaginationParams } from "../utils/pagination.utils";
 import type { BookingInput, GetCustomerTransactionsQuery } from "../validations/booking.validation";
 
 export async function bookingService(userId: string, data: BookingInput) {
@@ -144,7 +145,7 @@ export async function getCustomerBookingsService(
   query: Partial<GetCustomerTransactionsQuery> = {},
 ) {
   const { page = 1, limit = 10, status, bookingDate, orderNumber } = query;
-  const skip = (page - 1) * limit;
+  const { skip, take } = getPaginationParams(page, limit);
 
   const where: Prisma.BookingWhereInput = {
     userId,
@@ -186,7 +187,7 @@ export async function getCustomerBookingsService(
         createdAt: "desc",
       },
       skip,
-      take: limit,
+      take,
     }),
     prisma.booking.count({
       where,
@@ -195,12 +196,7 @@ export async function getCustomerBookingsService(
 
   return {
     bookings,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    },
+    pagination: buildPaginationMeta(page, limit, total),
   };
 }
 

@@ -6,9 +6,10 @@ model Booking {
   checkInDate     DateTime      @db.Date
   durationNights  Int
   totalPrice      Int
-  status          BookingStatus @default(WAITING_FOR_PAYMENT)
-  paymentDeadline DateTime
-  createdAt       DateTime      @default(now())
+  status                BookingStatus @default(WAITING_FOR_PAYMENT)
+  paymentDeadline       DateTime
+  checkInReminderSentAt DateTime?
+  createdAt             DateTime      @default(now())
 
   user         User          @relation(fields: [userId], references: [id])
   room         Room          @relation(fields: [roomId], references: [id])
