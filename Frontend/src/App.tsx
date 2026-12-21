@@ -1,11 +1,15 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth } from "./features/auth/authStore";
+import { Toaster } from "@/components/ui/sonner";
 import Navbar from "./components/layout/Navbar.tsx";
 import LandingPage from "./features/home/LandingPage.tsx";
 import RegisterPage from "./features/auth/RegisterPage.tsx";
 import VerifyPage from "./features/auth/VerifyPage.tsx";
 import LoginPage from "./features/auth/LoginPage.tsx";
+import ProtectedRoute from "./components/shared/ProtectedRoute.tsx";
+import VerifyNotice from "./components/shared/VerifyNotice.tsx";
+import ProfilePage from "./features/profile/ProfilePage.tsx";
 import Footer from "./components/layout/Footer.tsx";
 
 function App() {
@@ -17,11 +21,16 @@ function App() {
   return (
     <Router>
       <Navbar />
+      <VerifyNotice />
+      <Toaster position="top-center" />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
       </Routes>
       <Footer />
     </Router>
