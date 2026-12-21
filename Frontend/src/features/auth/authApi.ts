@@ -82,7 +82,7 @@ async function mockLogin({ email, password }: LoginPayload): Promise<AuthUser> {
     fullName: email.split("@")[0],
     email,
     role: "USER",
-    isVerified: true,
+    isVerified: !email.startsWith("pending"),
     avatarUrl: null,
   };
   localStorage.setItem(MOCK_KEY, JSON.stringify(user));
