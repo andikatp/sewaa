@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  cancelTenantBookingHandler,
   confirmPaymentBookingHandler,
   getTenantBookingsHandler,
   rejectPaymentBookingHandler,
@@ -31,6 +32,13 @@ router.patch(
   // TODO: add auth middleware
   requireRole(Role.TENANT),
   rejectPaymentBookingHandler,
+);
+
+router.patch(
+  "/bookings/:bookingId/cancel",
+  // TODO: add auth middleware
+  requireRole(Role.TENANT),
+  cancelTenantBookingHandler,
 );
 
 export default router;

@@ -398,3 +398,81 @@ export async function sendPaymentRejectedEmail(payload: PaymentRejectedEmailPayl
     text,
   });
 }
+
+export type BookingCanceledEmailPayload = {
+  to: string;
+  guestName: string;
+  orderNumber: string;
+  propertyName: string;
+  roomName: string;
+};
+
+export async function sendBookingCanceledEmail(payload: BookingCanceledEmailPayload) {
+  const { to, guestName, orderNumber, propertyName, roomName } = payload;
+
+  logger.info(`[BOOKING CANCELED] Dispatching cancellation email to: ${to} (${orderNumber})`);
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+      <div style="background: #334155; color: #ffffff; padding: 24px 28px;">
+        <p style="margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #cbd5e1;">Sewaa · Order Update</p>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600;">Booking Canceled</h1>
+      </div>
+
+      <div style="padding: 28px; color: #334155; font-size: 14px; line-height: 1.6;">
+        <p style="margin: 0 0 16px;">Hi <strong>${escapeHtml(guestName)}</strong>,</p>
+        <p style="margin: 0 0 24px;">
+          Your booking <strong>${escapeHtml(orderNumber)}</strong> has been canceled by the property owner. Please do not proceed with any payment transfer for this order.
+        </p>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; margin-bottom: 24px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <tr>
+              <td style="padding: 4px 0; color: #64748b;">Order Number</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(orderNumber)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #64748b;">Property</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(propertyName)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #64748b;">Room</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(roomName)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #64748b;">Status</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #64748b;">Canceled</td>
+            </tr>
+          </table>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+        <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+          If you have any questions or believe this was a mistake, please contact the property owner or Sewaa support.
+        </p>
+      </div>
+    </div>
+  `;
+
+  const text = [
+    `Booking Canceled - Sewaa (${orderNumber})`,
+    "",
+    `Hi ${guestName},`,
+    `Your booking ${orderNumber} has been canceled by the property owner. Please do not proceed with any payment transfer for this order.`,
+    "",
+    "BOOKING DETAILS",
+    `- Order Number: ${orderNumber}`,
+    `- Property: ${propertyName}`,
+    `- Room: ${roomName}`,
+    "- Status: Canceled",
+    "",
+    "If you have any questions, please contact the property owner or Sewaa support.",
+  ].join("\n");
+
+  await sendEmail({
+    to,
+    subject: `Booking Canceled: ${propertyName} (${orderNumber}) - Sewaa`,
+    html,
+    text,
+  });
+}

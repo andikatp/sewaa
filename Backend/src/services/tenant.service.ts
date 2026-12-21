@@ -2,7 +2,11 @@ import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError } from "../errors";
 import { BookingStatus, Prisma } from "../generated/prisma/client";
 import { logger } from "../libs/logger";
-import { sendBookingConfirmedEmail, sendPaymentRejectedEmail } from "../libs/mailer";
+import {
+  sendBookingCanceledEmail,
+  sendBookingConfirmedEmail,
+  sendPaymentRejectedEmail,
+} from "../libs/mailer";
 import { addUtcDays } from "../utils/date.utils";
 import { buildPaginationMeta, getPaginationParams } from "../utils/pagination.utils";
 import type { GetTenantBookings } from "../validations/tenant.validation";
@@ -256,5 +260,101 @@ export async function rejectPaymentBookingService(bookingId: string, tenantId: s
     ...rejected,
     status: BookingStatus.WAITING_FOR_PAYMENT,
     paymentProof: null,
+  };
+}
+
+export async function cancelTenantBookingService(bookingId: string, tenantId: string) {
+  const canceled = await prisma.$transaction(async (trx) => {
+    const existing = await trx.booking.findFirst({
+      where: {
+        id: bookingId,
+        room: {
+          property: {
+            tenantId,
+          },
+        },
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        paymentProof: {
+          select: {
+            id: true,
+          },
+        },
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        room: {
+          select: {
+            name: true,
+            property: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundError("Booking not found");
+    }
+
+    if (existing.paymentProof) {
+      throw new ConflictError("Booking cannot be canceled after payment proof is uploaded");
+    }
+
+    if (existing.status !== BookingStatus.WAITING_FOR_PAYMENT) {
+      throw new ConflictError("Booking cannot be canceled");
+    }
+
+    const updated = await trx.booking.updateMany({
+      where: {
+        id: bookingId,
+        status: BookingStatus.WAITING_FOR_PAYMENT,
+        paymentProof: { is: null },
+        room: {
+          property: {
+            tenantId,
+          },
+        },
+      },
+      data: {
+        status: BookingStatus.CANCELED,
+      },
+    });
+
+    if (updated.count === 0) {
+      throw new ConflictError("Booking cannot be canceled");
+    }
+
+    return existing;
+  });
+
+  try {
+    await sendBookingCanceledEmail({
+      to: canceled.user.email,
+      guestName: canceled.user.name,
+      orderNumber: canceled.orderNumber,
+      propertyName: canceled.room.property.name,
+      roomName: canceled.room.name,
+    });
+  } catch (err) {
+    logger.error(
+      `Booking ${canceled.orderNumber} canceled, but failed to send cancellation email to ${canceled.user.email}`,
+      err,
+    );
+  }
+
+  return {
+    id: canceled.id,
+    orderNumber: canceled.orderNumber,
+    status: BookingStatus.CANCELED,
   };
 }
