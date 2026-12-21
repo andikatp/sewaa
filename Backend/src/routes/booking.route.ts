@@ -14,6 +14,8 @@ import {
   bookingSchema,
   getCustomerTransactionsQuerySchema,
 } from "../validations/booking.validation";
+import { createReviewSchema } from "../validations/review.validation";
+import { createReviewHandler } from "../controllers/review.controller";
 
 const router = Router();
 
@@ -53,6 +55,14 @@ router.post(
   requireRole(Role.USER),
   uploadPaymentProof,
   uploadPaymentProofHandler,
+);
+
+router.post(
+  "/:bookingId/review",
+  // TODO: add auth middleware
+  requireRole(Role.USER),
+  validateBody(createReviewSchema),
+  createReviewHandler,
 );
 
 export default router;
