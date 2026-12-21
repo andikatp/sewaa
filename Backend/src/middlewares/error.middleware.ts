@@ -16,8 +16,12 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return sendError(res, 400, message);
   }
 
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+    return sendError(res, 409, "A record with this value already exists.");
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2034") {
-    return sendError(res, 409, "Booking conflict, please try again.");
+    return sendError(res, 409, "Request conflict, please try again.");
   }
 
   logger.error("Unhandled error", err);

@@ -35,6 +35,7 @@ model Review {
   bookingId   String   @unique
   userId      String
   propertyId  String
+  rating      Int
   comment     String
   tenantReply String?
   createdAt   DateTime @default(now())
