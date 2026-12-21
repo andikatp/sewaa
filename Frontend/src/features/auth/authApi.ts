@@ -4,6 +4,15 @@ const API = import.meta.env.VITE_API_BASE_URL;
 const DEFAULT_ERROR = "Terjadi kesalahan. Coba lagi sebentar lagi.";
 
 export type RegisterPayload = { fullName: string; email: string };
+export type LoginPayload = { email: string; password: string };
+export type AuthUser = {
+  id: string;
+  fullName: string;
+  email: string;
+  role: "USER" | "TENANT";
+  isVerified: boolean;
+  avatarUrl: string | null;
+};
 
 export class ApiError extends Error {
   status?: number;
@@ -50,4 +59,58 @@ export async function verifyAccount(token: string, password: string) {
 export async function resendVerification(email: string) {
   if (!API) return mockDelay();
   return post("/auth/resend-verification", { email });
+}
+
+// Sesi mock disimpan di localStorage agar tetap ada saat refresh (sementara, hapus saat backend siap)
+const MOCK_KEY = "sewaa-mock-user";
+
+const readMockUser = (): AuthUser | null => {
+  try {
+    return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+};
+
+// Mock: email berisi "unverified" -> 403, password "wrongpass" -> 401
+async function mockLogin({ email, password }: LoginPayload): Promise<AuthUser> {
+  await mockDelay();
+  if (email.includes("unverified")) throw new ApiError("Email belum terverifikasi.", 403);
+  if (password === "wrongpass") throw new ApiError("Email atau password salah.", 401);
+  const user: AuthUser = {
+    id: "mock-user",
+    fullName: email.split("@")[0],
+    email,
+    role: "USER",
+    isVerified: true,
+    avatarUrl: null,
+  };
+  localStorage.setItem(MOCK_KEY, JSON.stringify(user));
+  return user;
+}
+
+export async function loginUser(payload: LoginPayload): Promise<AuthUser> {
+  if (!API) return mockLogin(payload);
+  const data = await post("/auth/login", payload, {
+    401: "Email atau password salah.",
+    403: "Email belum terverifikasi.",
+  });
+  return data.user;
+}
+
+// Mengembalikan null jika belum login (401)
+export async function getMe(): Promise<AuthUser | null> {
+  if (!API) return readMockUser();
+  try {
+    const res = await axios.get(`${API}/auth/me`, { withCredentials: true });
+    return res.data.user;
+  } catch (err) {
+    if (axios.isAxiosError(err) && err.response?.status === 401) return null;
+    throw new ApiError(DEFAULT_ERROR);
+  }
+}
+
+export async function logoutUser() {
+  if (!API) return localStorage.removeItem(MOCK_KEY);
+  return post("/auth/logout", {});
 }
