@@ -1,18 +1,18 @@
 import { Router } from "express";
-import { createReviewHandler } from "../controllers/review.controller";
-import { requireRole } from "../middlewares/auth.middleware";
+import { replyReviewHandler } from "../controllers/review.controller";
 import { Role } from "../generated/prisma/enums";
+import { requireRole } from "../middlewares/auth.middleware";
 import { validateBody } from "../middlewares/validate.middleware";
-import { createReviewSchema } from "../validations/review.validation";
+import { replyReviewSchema } from "../validations/review.validation";
 
 const router = Router();
 
-router.post(
-  "/:bookingId/review",
+router.patch(
+  "/:reviewId/reply",
   // TODO: add auth middleware
-  requireRole(Role.USER),
-  validateBody(createReviewSchema),
-  createReviewHandler,
+  requireRole(Role.TENANT),
+  validateBody(replyReviewSchema),
+  replyReviewHandler,
 );
 
 export default router;

@@ -1,7 +1,7 @@
 import { prisma } from "../configs/db.config";
 import { ConflictError, NotFoundError } from "../errors";
 import { BookingStatus } from "../generated/prisma/enums";
-import type { CreateReviewInput } from "../validations/review.validation";
+import type { CreateReviewInput, ReplyReviewInput } from "../validations/review.validation";
 
 export async function createReviewService(
   bookingId: string,
@@ -50,6 +50,81 @@ export async function createReviewService(
       propertyId: existingBooking.room.propertyId,
       rating,
       comment,
+    },
+  });
+}
+
+export async function getPropertyReviewsService(propertyId: string) {
+  const property = await prisma.property.findUnique({
+    where: { id: propertyId },
+    select: { id: true },
+  });
+
+  if (!property) {
+    throw new NotFoundError("Property not found");
+  }
+
+  const [reviews, ratingStats] = await Promise.all([
+    prisma.review.findMany({
+      where: { propertyId },
+      select: {
+        id: true,
+        rating: true,
+        comment: true,
+        tenantReply: true,
+        createdAt: true,
+        user: {
+          select: {
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+    prisma.review.aggregate({
+      where: { propertyId },
+      _avg: {
+        rating: true,
+      },
+    }),
+  ]);
+
+  const averageRating =
+    ratingStats._avg.rating !== null ? Number(ratingStats._avg.rating.toFixed(1)) : 0;
+
+  return {
+    reviews,
+    averageRating,
+  };
+}
+
+export async function replyReviewService(
+  reviewId: string,
+  tenantId: string,
+  data: ReplyReviewInput,
+) {
+  const existingReview = await prisma.review.findFirst({
+    where: {
+      id: reviewId,
+      property: {
+        tenantId,
+      },
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!existingReview) {
+    throw new NotFoundError("Review not found");
+  }
+
+  return await prisma.review.update({
+    where: { id: existingReview.id },
+    data: {
+      tenantReply: data.tenantReply,
     },
   });
 }
