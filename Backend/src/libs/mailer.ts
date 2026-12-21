@@ -476,3 +476,108 @@ export async function sendBookingCanceledEmail(payload: BookingCanceledEmailPayl
     text,
   });
 }
+
+export type CheckInReminderEmailPayload = {
+  to: string;
+  guestName: string;
+  orderNumber: string;
+  checkInDate: Date;
+  checkOutDate: Date;
+  durationNights: number;
+  propertyName: string;
+  propertyCity: string;
+  roomName: string;
+  roomCapacity: number;
+};
+
+export async function sendCheckInReminderEmail(payload: CheckInReminderEmailPayload) {
+  const {
+    to,
+    guestName,
+    orderNumber,
+    checkInDate,
+    checkOutDate,
+    durationNights,
+    propertyName,
+    propertyCity,
+    roomName,
+    roomCapacity,
+  } = payload;
+
+  logger.info(`[CHECK-IN REMINDER] Dispatching H-1 reminder to: ${to} (${orderNumber})`);
+
+  const formattedCheckIn = formatDate(checkInDate);
+  const formattedCheckOut = formatDate(checkOutDate);
+  const nightLabel = durationNights === 1 ? "night" : "nights";
+  const guestLabel = roomCapacity === 1 ? "guest" : "guests";
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+      <div style="background: #1d4ed8; color: #ffffff; padding: 24px 28px;">
+        <p style="margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #bfdbfe;">Sewaa · Check-in Reminder</p>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600;">Your Stay Starts Tomorrow!</h1>
+      </div>
+
+      <div style="padding: 28px; color: #334155; font-size: 14px; line-height: 1.6;">
+        <p style="margin: 0 0 16px;">Hi <strong>${escapeHtml(guestName)}</strong>,</p>
+        <p style="margin: 0 0 24px;">
+          This is a friendly reminder that your check-in at <strong>${escapeHtml(propertyName)}</strong> is tomorrow. Please have your order number and a valid ID ready upon arrival.
+        </p>
+
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px 20px; margin-bottom: 24px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <tr>
+              <td style="padding: 4px 0; color: #1e40af;">Order Number</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(orderNumber)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #1e40af;">Property</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(propertyName)} · ${escapeHtml(propertyCity)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #1e40af;">Room</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(roomName)} (up to ${roomCapacity} ${guestLabel})</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #1e40af;">Check-in</td>
+              <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #0f172a;">${escapeHtml(formattedCheckIn)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 4px 0; color: #1e40af;">Check-out</td>
+              <td style="padding: 4px 0; text-align: right; color: #0f172a;">${escapeHtml(formattedCheckOut)} (${durationNights} ${nightLabel})</td>
+            </tr>
+          </table>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+        <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+          We wish you a pleasant stay! Thank you for booking with Sewaa.
+        </p>
+      </div>
+    </div>
+  `;
+
+  const text = [
+    `Check-in Reminder - Sewaa (${orderNumber})`,
+    "",
+    `Hi ${guestName},`,
+    `Your check-in at ${propertyName} (${propertyCity}) is tomorrow.`,
+    "Please have your order number and a valid ID ready upon arrival.",
+    "",
+    "BOOKING DETAILS",
+    `- Order Number: ${orderNumber}`,
+    `- Property: ${propertyName} (${propertyCity})`,
+    `- Room: ${roomName} (up to ${roomCapacity} ${guestLabel})`,
+    `- Check-in: ${formattedCheckIn}`,
+    `- Check-out: ${formattedCheckOut} (${durationNights} ${nightLabel})`,
+    "",
+    "We wish you a pleasant stay!",
+  ].join("\n");
+
+  await sendEmail({
+    to,
+    subject: `Reminder: Check-in Tomorrow at ${propertyName} (${orderNumber}) - Sewaa`,
+    html,
+    text,
+  });
+}

@@ -1,10 +1,14 @@
 import app from "./app.ts";
 import { APP_CONFIG } from "./configs/app.config.ts";
 import { prisma } from "./configs/db.config.ts";
+import { startCheckInReminderJob } from "./jobs/check-in-reminder.job.ts";
+import { startCompleteBookingsJob } from "./jobs/complete-bookings.job.ts";
 import { startExpireBookingsJob } from "./jobs/expire-bookings.job.ts";
 import { logger } from "./libs/logger.ts";
 
 const stopExpireBookingsJob = startExpireBookingsJob();
+const stopCompleteBookingsJob = startCompleteBookingsJob();
+const stopCheckInReminderJob = startCheckInReminderJob();
 
 const server = app.listen(APP_CONFIG.port, "0.0.0.0", () => {
   logger.info(
@@ -19,6 +23,8 @@ const shutdown = (signal: string, exitCode = 0) => {
 
   logger.info(`${signal} received - shutting down gracefully...`);
   stopExpireBookingsJob();
+  stopCompleteBookingsJob();
+  stopCheckInReminderJob();
   const forceExitTimer = setTimeout(() => {
     logger.error("Graceful shutdown timed out - forcing exit.");
     process.exit(exitCode || 1);

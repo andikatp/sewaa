@@ -28,6 +28,7 @@ mock.module("../src/libs/mailer", () => ({
   sendBookingConfirmedEmail: mockSendBookingConfirmedEmail,
   sendPaymentRejectedEmail: mockSendPaymentRejectedEmail,
   sendBookingCanceledEmail: mockSendBookingCanceledEmail,
+  sendCheckInReminderEmail: mock(),
 }));
 
 const {
