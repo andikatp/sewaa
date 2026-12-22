@@ -2,18 +2,11 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import AuthLayout from "./AuthLayout";
 import AuthForm from "./AuthForm";
-import FieldError from "./FieldError";
-import PasswordInput from "./PasswordInput";
+import PasswordFields from "./PasswordFields";
 import ResendVerificationForm from "./ResendVerificationForm";
-import { useAuthForm } from "./useAuthForm";
-import {
-  passwordSchema,
-  PASSWORD_FIELDS,
-  type PasswordFormValues,
-} from "./passwordSchema";
+import { usePasswordForm } from "./usePasswordForm";
 import { ApiError, verifyAccount } from "./authApi";
 
 type Status = "form" | "invalid" | "done";
@@ -35,24 +28,20 @@ export default function VerifyPage() {
   const token = searchParams.get("token");
   const [status, setStatus] = useState<Status>(token ? "form" : "invalid");
 
-  const { form, serverError, submit } = useAuthForm<PasswordFormValues>({
-    schema: passwordSchema,
-    defaultValues: { password: "", confirmPassword: "" },
-    onSubmit: async (v) => {
-      try {
-        await verifyAccount(token ?? "", v.password);
-        setStatus("done");
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 410) {
-          setStatus("invalid");
-          return;
-        }
-        throw err;
+  const { form, serverError, submit } = usePasswordForm(async (password) => {
+    try {
+      await verifyAccount(token ?? "", password);
+      setStatus("done");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 410) {
+        setStatus("invalid");
+        return;
       }
-    },
+      throw err;
+    }
   });
 
-  const { errors, isSubmitting } = form.formState;
+  const { isSubmitting } = form.formState;
 
   return (
     <AuthLayout title={TITLES[status]} subtitle={SUBTITLES[status]}>
@@ -62,18 +51,7 @@ export default function VerifyPage() {
           serverError={serverError}
           onSubmit={submit}
           submitLabel="Simpan password">
-          {PASSWORD_FIELDS.map((f) => (
-            <div key={f.name} className="space-y-1.5">
-              <Label htmlFor={f.name}>{f.label}</Label>
-              <PasswordInput
-                id={f.name}
-                autoComplete="new-password"
-                aria-invalid={!!errors[f.name]}
-                {...form.register(f.name)}
-              />
-              <FieldError message={errors[f.name]?.message} />
-            </div>
-          ))}
+          <PasswordFields form={form} />
         </AuthForm>
       )}
 
