@@ -1,14 +1,22 @@
 import { Router } from "express";
 import {
+  getAvailabilityReportHandler,
+  getSalesReportHandler,
+} from "../controllers/report.controller";
+import {
   cancelTenantBookingHandler,
   confirmPaymentBookingHandler,
   getTenantBookingsHandler,
   rejectPaymentBookingHandler,
 } from "../controllers/tenant.controller";
-import { requireRole } from "../middlewares/auth.middleware";
 import { Role } from "../generated/prisma/enums";
-import { getTenantBookingsSchema } from "../validations/tenant.validation";
+import { requireRole } from "../middlewares/auth.middleware";
 import { validateQuery } from "../middlewares/validate.middleware";
+import {
+  availabilityReportQuerySchema,
+  salesReportQuerySchema,
+} from "../validations/report.validation";
+import { getTenantBookingsSchema } from "../validations/tenant.validation";
 
 const router = Router();
 
@@ -39,6 +47,22 @@ router.patch(
   // TODO: add auth middleware
   requireRole(Role.TENANT),
   cancelTenantBookingHandler,
+);
+
+router.get(
+  "/reports/sales",
+  // TODO: add auth middleware
+  requireRole(Role.TENANT),
+  validateQuery(salesReportQuerySchema),
+  getSalesReportHandler,
+);
+
+router.get(
+  "/reports/availability",
+  // TODO: add auth middleware
+  requireRole(Role.TENANT),
+  validateQuery(availabilityReportQuerySchema),
+  getAvailabilityReportHandler,
 );
 
 export default router;
