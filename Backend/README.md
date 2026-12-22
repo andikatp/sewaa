@@ -73,6 +73,9 @@ bunx prisma generate --config prisma7.config.ts --schema prisma
 # 2. Buat dan terapkan migrasi database dari perubahan schema
 bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>
 
+# 3. Seed mock data untuk development
+bun run seed
+
 # (Opsional) Push schema langsung ke database Neon tanpa file migrasi
 bunx prisma db push --config prisma7.config.ts --schema prisma
 ```
@@ -86,31 +89,31 @@ bun dev
 Server akan aktif di: **`http://localhost:5000`** 🚀
 
 Health check endpoint tersedia di:
-  **`http://localhost:5000/health`**
+**`http://localhost:5000/health`**
 
 ## Daftar Perintah Berguna (Cheatsheet)
 
-| Perintah | Deskripsi |
-| :--- | :-------- |
-| `bun dev` | Menjalankan server dalam mode _watch_ (auto-reload saat ada perubahan kode) |
-| `bun run lint` | Menjalankan OXLint untuk cek kualitas kode |
-| `bun run lint:fix` | Menjalankan OXLint dengan auto-fix |
-| `bunx knip` | Mendeteksi unused exports, files, dan dependencies di seluruh project |
-| `bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>` | Membuat file migrasi dari perubahan schema, lalu menerapkannya ke database (workflow utama) |
-| `bunx prisma generate --config prisma7.config.ts --schema prisma` | Men-generate ulang TypeScript client setiap kali schema diubah |
-| `bunx prisma migrate deploy --config prisma7.config.ts --schema prisma` | Menerapkan migrasi yang belum jalan, tanpa membuat migrasi baru (setelah pull dari GitHub, dan untuk production) |
-| `bunx prisma migrate reset --config prisma7.config.ts --schema prisma` | Reset database development: hapus semua data, lalu terapkan ulang semua migrasi dari awal |
-| `bunx prisma db push --config prisma7.config.ts --schema prisma` | Sinkronisasi schema model langsung ke database Neon |
-| `bunx prisma studio --config prisma7.config.ts --schema prisma` | Membuka web GUI visual untuk melihat dan mengedit data di browser |
+| Perintah                                                                                     | Deskripsi                                                                                                        |
+| :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| `bun dev`                                                                                    | Menjalankan server dalam mode _watch_ (auto-reload saat ada perubahan kode)                                      |
+| `bun run lint`                                                                               | Menjalankan OXLint untuk cek kualitas kode                                                                       |
+| `bun run lint:fix`                                                                           | Menjalankan OXLint dengan auto-fix                                                                               |
+| `bunx knip`                                                                                  | Mendeteksi unused exports, files, dan dependencies di seluruh project                                            |
+| `bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>` | Membuat file migrasi dari perubahan schema, lalu menerapkannya ke database (workflow utama)                      |
+| `bunx prisma generate --config prisma7.config.ts --schema prisma`                            | Men-generate ulang TypeScript client setiap kali schema diubah                                                   |
+| `bunx prisma migrate deploy --config prisma7.config.ts --schema prisma`                      | Menerapkan migrasi yang belum jalan, tanpa membuat migrasi baru (setelah pull dari GitHub, dan untuk production) |
+| `bunx prisma migrate reset --config prisma7.config.ts --schema prisma`                       | Reset database development: hapus semua data, lalu terapkan ulang semua migrasi dari awal                        |
+| `bunx prisma db push --config prisma7.config.ts --schema prisma`                             | Sinkronisasi schema model langsung ke database Neon                                                              |
+| `bunx prisma studio --config prisma7.config.ts --schema prisma`                              | Membuka web GUI visual untuk melihat dan mengedit data di browser                                                |
 
 ---
 
 ## Code Quality Tools
 
-| Tool | Deskripsi |
-| :--- | :-------- |
-| **[OXLint](https://oxc.rs/docs/guide/usage/linter)** | Linter cepat berbasis Rust untuk TypeScript/JavaScript |
-| **[Knip](https://knip.dev)** | Mendeteksi unused exports, unused files, dan unused `package.json` dependencies secara project-wide |
+| Tool                                                 | Deskripsi                                                                                           |
+| :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+| **[OXLint](https://oxc.rs/docs/guide/usage/linter)** | Linter cepat berbasis Rust untuk TypeScript/JavaScript                                              |
+| **[Knip](https://knip.dev)**                         | Mendeteksi unused exports, unused files, dan unused `package.json` dependencies secara project-wide |
 
 ```bash
 # Cek unused code di seluruh project

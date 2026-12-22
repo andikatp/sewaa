@@ -144,7 +144,7 @@ export async function getCustomerBookingsService(
   userId: string,
   query: Partial<GetCustomerTransactionsQuery> = {},
 ) {
-  const { page = 1, limit = 10, status, bookingDate, orderNumber } = query;
+  const { page = 1, limit = 10, status, date, orderNumber } = query;
   const { skip, take } = getPaginationParams(page, limit);
 
   const where: Prisma.BookingWhereInput = {
@@ -152,8 +152,8 @@ export async function getCustomerBookingsService(
     ...(status && {
       status,
     }),
-    ...(bookingDate && {
-      checkInDate: toUtcDateOnly(bookingDate),
+    ...(date && {
+      checkInDate: toUtcDateOnly(date),
     }),
     ...(orderNumber && {
       orderNumber: {
