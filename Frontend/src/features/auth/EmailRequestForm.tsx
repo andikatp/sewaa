@@ -32,9 +32,9 @@ export default function EmailRequestForm({
 
   if (sent) {
     return (
-      <p role="status" className="rounded-lg bg-primary/10 px-3 py-2 text-sm">
+      <output className="block rounded-lg bg-primary/10 px-3 py-2 text-sm">
         {successMessage}
-      </p>
+      </output>
     );
   }
 
