@@ -72,7 +72,8 @@ const readMockUser = (): AuthUser | null => {
   }
 };
 
-// Mock: email berisi "unverified" -> 403, password "wrongpass" -> 401
+// Mock: email berisi "unverified" -> 403, password "wrongpass" -> 401,
+// email berawalan "pending" -> login berhasil tetapi belum terverifikasi (meniru ganti email)
 async function mockLogin({ email, password }: LoginPayload): Promise<AuthUser> {
   await mockDelay();
   if (email.includes("unverified")) throw new ApiError("Email belum terverifikasi.", 403);
@@ -113,4 +114,29 @@ export async function getMe(): Promise<AuthUser | null> {
 export async function logoutUser() {
   if (!API) return localStorage.removeItem(MOCK_KEY);
   return post("/auth/logout", {});
+}
+
+// Selalu sukses di sisi tampilan agar tidak membocorkan apakah email terdaftar
+export async function requestPasswordReset(email: string) {
+  if (!API) return mockDelay();
+  return post("/auth/password-reset", { email });
+}
+
+// Mock: link reset hanya sekali pakai; token "expired" dan "used" selalu ditolak
+const usedResetTokens = new Set<string>();
+
+async function mockConfirmReset(token: string) {
+  await mockDelay();
+  if (token === "expired" || token === "used" || usedResetTokens.has(token)) {
+    throw new ApiError("Link reset tidak berlaku.", 410);
+  }
+  usedResetTokens.add(token);
+}
+
+// 410 = link tidak berlaku (sudah dipakai atau tidak valid)
+export async function confirmPasswordReset(token: string, password: string) {
+  if (!API) return mockConfirmReset(token);
+  return post("/auth/password-reset/confirm", { token, password }, {
+    410: "Link reset tidak berlaku.",
+  });
 }
