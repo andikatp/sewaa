@@ -1,11 +1,9 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Label } from "@/components/ui/label";
 import AuthForm from "./AuthForm";
 import FieldError from "./FieldError";
 import PasswordInput from "./PasswordInput";
+import { useAuthForm } from "./useAuthForm";
 
 const schema = z
   .object({
@@ -29,32 +27,22 @@ type Props = Readonly<{
 }>;
 
 export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
-  const [serverError, setServerError] = useState("");
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const { form, serverError, submit } = useAuthForm<FormValues>({
+    schema,
     defaultValues: { password: "", confirmPassword: "" },
+    onSubmit: async (v) => {
+      await onSubmit(v.password);
+    },
   });
 
-  const submit = async (v: FormValues) => {
-    setServerError("");
-    try {
-      await onSubmit(v.password);
-    } catch (err) {
-      setServerError(err instanceof Error ? err.message : "Terjadi kesalahan.");
-    }
-  };
+  const { errors, isSubmitting } = form.formState;
 
   return (
     <AuthForm
       submitLabel={submitLabel}
       isSubmitting={isSubmitting}
       serverError={serverError}
-      onSubmit={handleSubmit(submit)}>
+      onSubmit={submit}>
       {FIELDS.map((f) => (
         <div key={f.name} className="space-y-1.5">
           <Label htmlFor={f.name}>{f.label}</Label>
@@ -62,7 +50,7 @@ export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
             id={f.name}
             autoComplete="new-password"
             aria-invalid={!!errors[f.name]}
-            {...register(f.name)}
+            {...form.register(f.name)}
           />
           <FieldError message={errors[f.name]?.message} />
         </div>
