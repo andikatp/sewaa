@@ -2,20 +2,25 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import AuthForm from "./AuthForm";
+import FieldError from "./FieldError";
 
 const schema = z.object({ email: z.email("Format email tidak valid") });
 type FormValues = z.infer<typeof schema>;
 
-type Props = {
+type Props = Readonly<{
   request: (email: string) => Promise<unknown>;
   submitLabel: string;
   successMessage: string;
-};
+}>;
 
-export default function EmailRequestForm({ request, submitLabel, successMessage }: Props) {
+export default function EmailRequestForm({
+  request,
+  submitLabel,
+  successMessage,
+}: Props) {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState("");
 
@@ -38,12 +43,21 @@ export default function EmailRequestForm({ request, submitLabel, successMessage 
     }
   };
 
-  return sent ? (
-    <p role="status" className="rounded-lg bg-primary/10 px-3 py-2 text-sm">
-      {successMessage}
-    </p>
-  ) : (
-    <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
+  if (sent) {
+    return (
+      <p role="status" className="rounded-lg bg-primary/10 px-3 py-2 text-sm">
+        {successMessage}
+      </p>
+    );
+  }
+
+  return (
+    <AuthForm
+      submitLabel={submitLabel}
+      submittingLabel="Mengirim..."
+      isSubmitting={isSubmitting}
+      serverError={serverError}
+      onSubmit={handleSubmit(submit)}>
       <div className="space-y-1.5">
         <Label htmlFor="request-email">Email</Label>
         <Input
@@ -52,22 +66,11 @@ export default function EmailRequestForm({ request, submitLabel, successMessage 
           autoComplete="email"
           placeholder="nama@email.com"
           className="h-11"
+          aria-invalid={!!errors.email}
           {...register("email")}
         />
-        {errors.email && (
-          <p role="alert" className="text-xs text-destructive">
-            {errors.email.message}
-          </p>
-        )}
+        <FieldError message={errors.email?.message} />
       </div>
-      {serverError && (
-        <p role="alert" className="text-sm text-destructive">
-          {serverError}
-        </p>
-      )}
-      <Button type="submit" disabled={isSubmitting} className="h-11 w-full">
-        {isSubmitting ? "Mengirim..." : submitLabel}
-      </Button>
-    </form>
+    </AuthForm>
   );
 }

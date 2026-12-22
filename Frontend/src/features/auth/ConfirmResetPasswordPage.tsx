@@ -20,7 +20,8 @@ const SUBTITLES: Record<Status, string> = {
 };
 
 export default function ConfirmResetPasswordPage() {
-  const token = useSearchParams()[0].get("token");
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
   const [status, setStatus] = useState<Status>(token ? "form" : "invalid");
 
   const onSubmit = async (password: string) => {
@@ -28,7 +29,8 @@ export default function ConfirmResetPasswordPage() {
       await confirmPasswordReset(token ?? "", password);
       setStatus("done");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 410) return setStatus("invalid");
+      if (err instanceof ApiError && err.status === 410)
+        return setStatus("invalid");
       throw err;
     }
   };
@@ -36,11 +38,16 @@ export default function ConfirmResetPasswordPage() {
   return (
     <AuthLayout title={TITLES[status]} subtitle={SUBTITLES[status]}>
       {status === "form" && (
-        <NewPasswordForm submitLabel="Simpan password baru" onSubmit={onSubmit} />
+        <NewPasswordForm
+          submitLabel="Simpan password baru"
+          onSubmit={onSubmit}
+        />
       )}
 
       {status === "invalid" && (
-        <Link to="/reset-password" className={buttonVariants({ className: "h-11 w-full" })}>
+        <Link
+          to="/reset-password"
+          className={buttonVariants({ className: "h-11 w-full" })}>
           Minta link baru
         </Link>
       )}
@@ -50,7 +57,9 @@ export default function ConfirmResetPasswordPage() {
           <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Check className="size-7" aria-hidden="true" />
           </div>
-          <Link to="/login" className={buttonVariants({ className: "h-11 w-full" })}>
+          <Link
+            to="/login"
+            className={buttonVariants({ className: "h-11 w-full" })}>
             Masuk
           </Link>
         </div>

@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import AuthForm from "./AuthForm";
+import FieldError from "./FieldError";
 import PasswordInput from "./PasswordInput";
 
 const schema = z
@@ -22,10 +23,10 @@ const FIELDS = [
   { name: "confirmPassword", label: "Konfirmasi password" },
 ] as const;
 
-type Props = {
+type Props = Readonly<{
   submitLabel: string;
   onSubmit: (password: string) => Promise<void>;
-};
+}>;
 
 export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
   const [serverError, setServerError] = useState("");
@@ -49,7 +50,11 @@ export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
+    <AuthForm
+      submitLabel={submitLabel}
+      isSubmitting={isSubmitting}
+      serverError={serverError}
+      onSubmit={handleSubmit(submit)}>
       {FIELDS.map((f) => (
         <div key={f.name} className="space-y-1.5">
           <Label htmlFor={f.name}>{f.label}</Label>
@@ -59,25 +64,9 @@ export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
             aria-invalid={!!errors[f.name]}
             {...register(f.name)}
           />
-          {errors[f.name] && (
-            <p role="alert" className="text-xs text-destructive">
-              {errors[f.name]?.message}
-            </p>
-          )}
+          <FieldError message={errors[f.name]?.message} />
         </div>
       ))}
-
-      {serverError && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {serverError}
-        </p>
-      )}
-
-      <Button type="submit" disabled={isSubmitting} className="h-11 w-full">
-        {isSubmitting ? "Memproses..." : submitLabel}
-      </Button>
-    </form>
+    </AuthForm>
   );
 }
