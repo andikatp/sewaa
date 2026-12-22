@@ -1,25 +1,13 @@
-import { z } from "zod";
 import { Label } from "@/components/ui/label";
 import AuthForm from "./AuthForm";
 import FieldError from "./FieldError";
 import PasswordInput from "./PasswordInput";
 import { useAuthForm } from "./useAuthForm";
-
-const schema = z
-  .object({
-    password: z.string().min(8, "Password minimal 8 karakter"),
-    confirmPassword: z.string(),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    error: "Konfirmasi password tidak sama",
-    path: ["confirmPassword"],
-  });
-type FormValues = z.infer<typeof schema>;
-
-const FIELDS = [
-  { name: "password", label: "Password baru" },
-  { name: "confirmPassword", label: "Konfirmasi password" },
-] as const;
+import {
+  passwordSchema,
+  PASSWORD_FIELDS,
+  type PasswordFormValues,
+} from "./passwordSchema";
 
 type Props = Readonly<{
   submitLabel: string;
@@ -27,8 +15,8 @@ type Props = Readonly<{
 }>;
 
 export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
-  const { form, serverError, submit } = useAuthForm<FormValues>({
-    schema,
+  const { form, serverError, submit } = useAuthForm<PasswordFormValues>({
+    schema: passwordSchema,
     defaultValues: { password: "", confirmPassword: "" },
     onSubmit: async (v) => {
       await onSubmit(v.password);
@@ -43,7 +31,7 @@ export default function NewPasswordForm({ submitLabel, onSubmit }: Props) {
       serverError={serverError}
       onSubmit={submit}
       submitLabel={submitLabel}>
-      {FIELDS.map((f) => (
+      {PASSWORD_FIELDS.map((f) => (
         <div key={f.name} className="space-y-1.5">
           <Label htmlFor={f.name}>{f.label}</Label>
           <PasswordInput
