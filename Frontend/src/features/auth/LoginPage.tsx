@@ -82,7 +82,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
             <Link
-              to="/forgot-password"
+              to="/reset-password"
               className="text-xs font-medium text-primary">
               Lupa password?
             </Link>
