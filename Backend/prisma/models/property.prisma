@@ -13,7 +13,7 @@ model Property {
   categoryId  String
   name        String
   description String
-  picture     String
+  images      String[]
   city        String
   createdAt   DateTime @default(now())
 
@@ -26,12 +26,13 @@ model Property {
 }
 
 model Room {
-  id          String @id @default(uuid())
+  id          String   @id @default(uuid())
   propertyId  String
   name        String
   basePrice   Int
   description String
   capacity    Int
+  images      String[]
 
   property        Property          @relation(fields: [propertyId], references: [id])
   availabilities  RoomBlockedDate[]

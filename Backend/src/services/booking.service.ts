@@ -177,7 +177,7 @@ export async function getCustomerBookingsService(
                 id: true,
                 name: true,
                 city: true,
-                picture: true,
+                images: true,
               },
             },
           },

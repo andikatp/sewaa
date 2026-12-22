@@ -75,7 +75,10 @@ async function main() {
       categoryId: villaCategory.id,
       name: "Villa Indah Ubud",
       description: "Peaceful tropical villa surrounded by rice terraces in Ubud.",
-      picture: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf",
+      images: [
+        "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf",
+        "https://images.unsplash.com/photo-1564013799919-ab600027ffc6",
+      ],
       city: "Bali",
     },
   });
@@ -89,7 +92,10 @@ async function main() {
       categoryId: hotelCategory.id,
       name: "Dago Highland Stay",
       description: "Cozy mountain-view boutique stay in North Bandung.",
-      picture: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
+      images: [
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945",
+        "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa",
+      ],
       city: "Bandung",
     },
   });
@@ -104,6 +110,10 @@ async function main() {
       basePrice: 800_000,
       description: "King bed with private terrace overlooking the tropical garden.",
       capacity: 2,
+      images: [
+        "https://images.unsplash.com/photo-1611892440504-42a792e24d32",
+        "https://images.unsplash.com/photo-1590490360182-c33d57733427",
+      ],
     },
   });
 
@@ -117,6 +127,10 @@ async function main() {
       basePrice: 1_500_000,
       description: "Spacious suite with plunge pool and outdoor rain shower.",
       capacity: 4,
+      images: [
+        "https://images.unsplash.com/photo-1578683010236-d716f9a3f461",
+        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b",
+      ],
     },
   });
 
@@ -130,6 +144,10 @@ async function main() {
       basePrice: 550_000,
       description: "Warm studio room with balcony facing the Bandung hills.",
       capacity: 2,
+      images: [
+        "https://images.unsplash.com/photo-1591088398332-8a7791972843",
+        "https://images.unsplash.com/photo-1595576508898-0ad5c879a061",
+      ],
     },
   });
 
