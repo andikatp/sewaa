@@ -7,6 +7,8 @@ import LandingPage from "./features/home/LandingPage.tsx";
 import RegisterPage from "./features/auth/RegisterPage.tsx";
 import VerifyPage from "./features/auth/VerifyPage.tsx";
 import LoginPage from "./features/auth/LoginPage.tsx";
+import ResetPasswordPage from "./features/auth/ResetPasswordPage.tsx";
+import ConfirmResetPasswordPage from "./features/auth/ConfirmResetPasswordPage.tsx";
 import ProtectedRoute from "./components/shared/ProtectedRoute.tsx";
 import VerifyNotice from "./components/shared/VerifyNotice.tsx";
 import ProfilePage from "./features/profile/ProfilePage.tsx";
@@ -28,6 +30,8 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/reset-password/confirm" element={<ConfirmResetPasswordPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

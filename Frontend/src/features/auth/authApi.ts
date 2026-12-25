@@ -98,6 +98,31 @@ export async function loginUser(payload: LoginPayload): Promise<AuthUser> {
   return data.user;
 }
 
+// Selalu sukses di sisi tampilan agar tidak membocorkan apakah email terdaftar
+export async function requestPasswordReset(email: string) {
+  if (!API) return mockDelay();
+  return post("/auth/password-reset", { email });
+}
+
+// Mock: link reset hanya sekali pakai; token "expired" dan "used" selalu ditolak
+const usedResetTokens = new Set<string>();
+
+async function mockConfirmReset(token: string) {
+  await mockDelay();
+  if (token === "expired" || token === "used" || usedResetTokens.has(token)) {
+    throw new ApiError("Link reset tidak berlaku.", 410);
+  }
+  usedResetTokens.add(token);
+}
+
+// 410 = link tidak berlaku (sudah dipakai atau tidak valid)
+export async function confirmPasswordReset(token: string, password: string) {
+  if (!API) return mockConfirmReset(token);
+  return post("/auth/password-reset/confirm", { token, password }, {
+    410: "Link reset tidak berlaku.",
+  });
+}
+
 // Mengembalikan null jika belum login (401)
 export async function getMe(): Promise<AuthUser | null> {
   if (!API) return readMockUser();
