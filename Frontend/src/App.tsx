@@ -12,6 +12,7 @@ import ConfirmResetPasswordPage from "./features/auth/ConfirmResetPasswordPage.t
 import ProtectedRoute from "./components/shared/ProtectedRoute.tsx";
 import VerifyNotice from "./components/shared/VerifyNotice.tsx";
 import ProfilePage from "./features/profile/ProfilePage.tsx";
+import VerifyEmailChangePage from "./features/profile/VerifyEmailChangePage.tsx";
 import Footer from "./components/layout/Footer.tsx";
 
 function App() {
@@ -31,7 +32,14 @@ function App() {
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/reset-password/confirm" element={<ConfirmResetPasswordPage />} />
+        <Route
+          path="/reset-password/confirm"
+          element={<ConfirmResetPasswordPage />}
+        />
+        <Route
+          path="/profile/verify-email"
+          element={<VerifyEmailChangePage />}
+        />
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
