@@ -5,6 +5,8 @@
   "scripts": {
     "typecheck": "bun check",
     "dev": "bun --watch src/server.ts",
+    "start": "bun src/server.ts",
+    "prisma:generate": "bunx prisma generate --config prisma7.config.ts --schema prisma",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "knip": "knip",

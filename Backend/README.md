@@ -91,6 +91,20 @@ Server akan aktif di: **`http://localhost:5000`** 🚀
 Health check endpoint tersedia di:
 **`http://localhost:5000/health`**
 
+## Workflow Migrasi Database (Tim & Production)
+
+1. **Saat mengubah schema (`prisma/models/*.prisma`) — sebelum push ke Git:**
+   Jalankan `migrate dev` terhadap database **dev**, lalu **commit** file model **dan** folder baru di `prisma/migrations/`:
+   ```bash
+   bunx prisma migrate dev --config prisma7.config.ts --schema prisma --name <nama-perubahan>
+   ```
+2. **Setelah pull dari GitHub (atau saat deploy ke Neon prod / Render):**
+   Jalankan `migrate deploy` untuk menerapkan migrasi yang belum jalan tanpa membuat file migrasi baru (tidak menghapus data yang sudah ada):
+   ```bash
+   bunx prisma migrate deploy --config prisma7.config.ts --schema prisma
+   ```
+   > **Catatan Render:** `Dockerfile` hanya menjalankan `prisma:generate`, bukan migrasi. Jangan set `PORT` di Environment Variables Render karena Render mengatur `PORT` secara otomatis.
+
 ## Daftar Perintah Berguna (Cheatsheet)
 
 | Perintah                                                                                     | Deskripsi                                                                                                        |
