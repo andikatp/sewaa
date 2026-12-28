@@ -1,4 +1,4 @@
-import type { ApiResponse, PaginationResponse } from "@/types";
+import type { PaginationResponse } from "@/types";
 
 export type BookingStatus =
   | "WAITING_FOR_PAYMENT"
@@ -25,5 +25,3 @@ export interface BookingListData {
   bookings: Booking[];
   pagination: PaginationResponse;
 }
-
-export type BookingListResponse = ApiResponse<BookingListData>;
