@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "node",
-    "promise"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "node", "promise"],
   "categories": {
     "correctness": "warn",
     "perf": "warn"
@@ -23,9 +17,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "tests/**/*.ts"
-      ],
+      "files": ["tests/**/*.ts"],
       "rules": {
         "typescript/await-thenable": "off",
         "typescript/unbound-method": "off",
