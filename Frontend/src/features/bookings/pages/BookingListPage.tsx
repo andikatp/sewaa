@@ -20,6 +20,10 @@ import { useMemo, useState } from "react";
 import { BookingCard } from "../components/BookingCard";
 import { BookingCardSkeleton } from "../components/BookingCardSkeleton";
 import { BookingSidebar } from "../components/BookingSidebar";
+import {
+  UploadPaymentProofModal,
+  type UploadPaymentProofTarget,
+} from "../components/UploadPaymentProofModal";
 import { FILTER_TABS, SAMPLE_BOOKINGS, type BookingCardItem } from "../data/mock-bookings";
 import { useBookings } from "../hooks/use-booking";
 import type { BookingStatus } from "../types";
@@ -31,6 +35,7 @@ function BookingListPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [page, setPage] = useState(1);
+  const [uploadTarget, setUploadTarget] = useState<UploadPaymentProofTarget | null>(null);
 
   const { data, isLoading } = useBookings({
     page,
@@ -52,6 +57,7 @@ function BookingListPage() {
         orderNumber: booking.orderNumber,
         totalPrice: booking.totalPrice,
         status: booking.status,
+        paymentDeadline: booking.paymentDeadline,
         paymentCountdown: mockMeta?.paymentCountdown,
         createdAt: booking.createdAt,
       };
@@ -134,7 +140,19 @@ function BookingListPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredBookings.map((booking) => (
-              <BookingCard key={booking.id} booking={booking} />
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                onUploadProof={(item) =>
+                  setUploadTarget({
+                    id: item.id,
+                    propertyName: item.propertyName,
+                    orderNumber: item.orderNumber,
+                    totalPrice: item.totalPrice,
+                    paymentDeadline: item.paymentDeadline ?? "",
+                  })
+                }
+              />
             ))}
           </div>
         )}
@@ -180,6 +198,14 @@ function BookingListPage() {
           </PaginationContent>
         </Pagination>
       </main>
+
+      <UploadPaymentProofModal
+        booking={uploadTarget}
+        open={Boolean(uploadTarget)}
+        onOpenChange={(open) => {
+          if (!open) setUploadTarget(null);
+        }}
+      />
     </div>
   );
 }

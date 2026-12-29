@@ -7,9 +7,10 @@ import { STATUS_CONFIG, formatCurrency, type BookingCardItem } from "../data/moc
 
 interface BookingCardProps {
   booking: BookingCardItem;
+  onUploadProof?: (booking: BookingCardItem) => void;
 }
 
-export function BookingCard({ booking }: BookingCardProps) {
+export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
   const status = STATUS_CONFIG[booking.status];
 
   return (
@@ -93,7 +94,10 @@ export function BookingCard({ booking }: BookingCardProps) {
               >
                 <X />
               </Button>
-              <Button className="flex-1 cursor-pointer font-bold">
+              <Button
+                className="flex-1 cursor-pointer font-bold"
+                onClick={() => onUploadProof?.(booking)}
+              >
                 <Upload />
                 Upload Payment Proof
               </Button>
