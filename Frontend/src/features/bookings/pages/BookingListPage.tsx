@@ -1,11 +1,4 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Pagination,
   PaginationContent,
@@ -15,7 +8,6 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BookingCard } from "../components/BookingCard";
 import { BookingCardSkeleton } from "../components/BookingCardSkeleton";
@@ -34,16 +26,15 @@ import { useBookings } from "../hooks/use-booking";
 import type { BookingStatus } from "../types";
 
 type StatusFilter = "ALL" | BookingStatus;
-type SortOrder = "newest" | "oldest";
 
 function BookingListPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [page, setPage] = useState(1);
   const [uploadTarget, setUploadTarget] = useState<UploadPaymentProofTarget | null>(null);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
-  const [proofPreviewTarget, setProofPreviewTarget] =
-    useState<PaymentProofPreviewTarget | null>(null);
+  const [proofPreviewTarget, setProofPreviewTarget] = useState<PaymentProofPreviewTarget | null>(
+    null,
+  );
 
   const { data, isLoading } = useBookings({
     page,
@@ -71,41 +62,17 @@ function BookingListPage() {
       };
     });
 
-    return [...items].sort((a, b) => {
-      const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      return sortOrder === "newest" ? -diff : diff;
-    });
-  }, [data, sortOrder]);
+    return items;
+  }, [data]);
 
   return (
     <div className="flex flex-col w-full max-w-6xl gap-6 px-4 py-8 mx-auto md:flex-row md:px-8">
       <BookingSidebar />
 
       <main className="flex flex-col flex-1 min-w-0 gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Pesanan Saya</h1>
-            <p className="text-sm text-muted-foreground">Riwayat pemesanan kamu</p>
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="outline" size="sm" className="cursor-pointer rounded-full px-4" />
-              }
-            >
-              Urutkan: {sortOrder === "newest" ? "Terbaru" : "Terlama"}
-              <ChevronDown className="w-4 h-4 ml-1" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("newest")}>
-                Terbaru
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("oldest")}>
-                Terlama
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Pesanan Saya</h1>
+          <p className="text-sm text-muted-foreground">Riwayat pemesanan kamu</p>
         </div>
 
         <ToggleGroup
