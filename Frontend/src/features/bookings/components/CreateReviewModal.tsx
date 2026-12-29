@@ -81,7 +81,7 @@ export function CreateReviewModal({ booking, open, onOpenChange }: CreateReviewM
 
   const content = (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl bg-muted/60 p-3.5 text-sm">
+      <div className="rounded-xl border border-border bg-card p-3.5 text-sm">
         <p className="truncate font-bold">{booking.propertyName}</p>
         <p className="text-xs text-muted-foreground">#{booking.orderNumber}</p>
       </div>

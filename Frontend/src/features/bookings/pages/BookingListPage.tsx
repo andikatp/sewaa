@@ -25,6 +25,10 @@ import {
   type UploadPaymentProofTarget,
 } from "../components/UploadPaymentProofModal";
 import { CreateReviewModal, type ReviewTarget } from "../components/CreateReviewModal";
+import {
+  ViewPaymentProofModal,
+  type PaymentProofPreviewTarget,
+} from "../components/ViewPaymentProofModal";
 import { FILTER_TABS, SAMPLE_BOOKINGS, type BookingCardItem } from "../data/mock-bookings";
 import { useBookings } from "../hooks/use-booking";
 import type { BookingStatus } from "../types";
@@ -38,6 +42,8 @@ function BookingListPage() {
   const [page, setPage] = useState(1);
   const [uploadTarget, setUploadTarget] = useState<UploadPaymentProofTarget | null>(null);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const [proofPreviewTarget, setProofPreviewTarget] =
+    useState<PaymentProofPreviewTarget | null>(null);
 
   const { data, isLoading } = useBookings({
     page,
@@ -154,6 +160,14 @@ function BookingListPage() {
                     paymentDeadline: item.paymentDeadline ?? "",
                   })
                 }
+                onViewProof={(item) =>
+                  setProofPreviewTarget({
+                    propertyName: item.propertyName,
+                    orderNumber: item.orderNumber,
+                    totalPrice: item.totalPrice,
+                    paymentProofUrl: item.paymentProofUrl,
+                  })
+                }
                 onWriteReview={(item) =>
                   setReviewTarget({
                     id: item.id,
@@ -221,6 +235,14 @@ function BookingListPage() {
         open={Boolean(reviewTarget)}
         onOpenChange={(open) => {
           if (!open) setReviewTarget(null);
+        }}
+      />
+
+      <ViewPaymentProofModal
+        booking={proofPreviewTarget}
+        open={Boolean(proofPreviewTarget)}
+        onOpenChange={(open) => {
+          if (!open) setProofPreviewTarget(null);
         }}
       />
     </div>

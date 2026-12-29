@@ -12,6 +12,7 @@ export interface BookingCardItem {
   totalPrice: number;
   status: BookingStatus;
   paymentDeadline?: string;
+  paymentProofUrl?: string | null;
   paymentCountdown?: string;
   createdAt: string;
 }

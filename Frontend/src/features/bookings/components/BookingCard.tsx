@@ -8,10 +8,16 @@ import { STATUS_CONFIG, formatCurrency, type BookingCardItem } from "../data/moc
 interface BookingCardProps {
   booking: BookingCardItem;
   onUploadProof?: (booking: BookingCardItem) => void;
+  onViewProof?: (booking: BookingCardItem) => void;
   onWriteReview?: (booking: BookingCardItem) => void;
 }
 
-export function BookingCard({ booking, onUploadProof, onWriteReview }: BookingCardProps) {
+export function BookingCard({
+  booking,
+  onUploadProof,
+  onViewProof,
+  onWriteReview,
+}: BookingCardProps) {
   const status = STATUS_CONFIG[booking.status];
 
   return (
@@ -101,7 +107,11 @@ export function BookingCard({ booking, onUploadProof, onWriteReview }: BookingCa
             </div>
           )}
           {booking.status === "WAITING_FOR_PAYMENT_CONFIRMATION" && (
-            <Button variant="outline" className="w-full cursor-pointer font-bold">
+            <Button
+              variant="outline"
+              className="w-full cursor-pointer font-bold"
+              onClick={() => onViewProof?.(booking)}
+            >
               <Eye />
               Lihat Bukti Bayar
             </Button>
