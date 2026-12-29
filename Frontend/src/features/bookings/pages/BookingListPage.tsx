@@ -67,6 +67,68 @@ function BookingListPage() {
     return items;
   }, [data]);
 
+  let bookingContent;
+  if (isLoading) {
+    bookingContent = (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <BookingCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  } else if (filteredBookings.length === 0) {
+    bookingContent = (
+      <Card>
+        <CardContent className="py-12 text-sm text-center text-muted-foreground">
+          Belum ada pesanan untuk status ini.
+        </CardContent>
+      </Card>
+    );
+  } else {
+    bookingContent = (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {filteredBookings.map((booking) => (
+          <BookingCard
+            key={booking.id}
+            booking={booking}
+            onUploadProof={(item) =>
+              setUploadTarget({
+                id: item.id,
+                propertyName: item.propertyName,
+                orderNumber: item.orderNumber,
+                totalPrice: item.totalPrice,
+                paymentDeadline: item.paymentDeadline ?? "",
+              })
+            }
+            onCancelBooking={(item) =>
+              setCancelTarget({
+                id: item.id,
+                propertyName: item.propertyName,
+                orderNumber: item.orderNumber,
+                totalPrice: item.totalPrice,
+              })
+            }
+            onViewProof={(item) =>
+              setProofPreviewTarget({
+                propertyName: item.propertyName,
+                orderNumber: item.orderNumber,
+                totalPrice: item.totalPrice,
+                paymentProofUrl: item.paymentProofUrl,
+              })
+            }
+            onWriteReview={(item) =>
+              setReviewTarget({
+                id: item.id,
+                propertyName: item.propertyName,
+                orderNumber: item.orderNumber,
+              })
+            }
+          />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col w-full max-w-6xl gap-6 px-4 py-8 mx-auto md:flex-row md:px-8">
       <BookingSidebar />
@@ -102,60 +164,7 @@ function BookingListPage() {
           ))}
         </ToggleGroup>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <BookingCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : filteredBookings.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-sm text-center text-muted-foreground">
-              Belum ada pesanan untuk status ini.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {filteredBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                onUploadProof={(item) =>
-                  setUploadTarget({
-                    id: item.id,
-                    propertyName: item.propertyName,
-                    orderNumber: item.orderNumber,
-                    totalPrice: item.totalPrice,
-                    paymentDeadline: item.paymentDeadline ?? "",
-                  })
-                }
-                onCancelBooking={(item) =>
-                  setCancelTarget({
-                    id: item.id,
-                    propertyName: item.propertyName,
-                    orderNumber: item.orderNumber,
-                    totalPrice: item.totalPrice,
-                  })
-                }
-                onViewProof={(item) =>
-                  setProofPreviewTarget({
-                    propertyName: item.propertyName,
-                    orderNumber: item.orderNumber,
-                    totalPrice: item.totalPrice,
-                    paymentProofUrl: item.paymentProofUrl,
-                  })
-                }
-                onWriteReview={(item) =>
-                  setReviewTarget({
-                    id: item.id,
-                    propertyName: item.propertyName,
-                    orderNumber: item.orderNumber,
-                  })
-                }
-              />
-            ))}
-          </div>
-        )}
+        {bookingContent}
 
         <Pagination className="pt-2">
           <PaginationContent>

@@ -15,7 +15,7 @@ export function PaymentProofUploadArea({
   previewUrl,
   onSelectFile,
   onClearFile,
-}: PaymentProofUploadAreaProps) {
+}: Readonly<PaymentProofUploadAreaProps>) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -75,16 +75,9 @@ export function PaymentProofUploadArea({
           </div>
         </div>
       ) : (
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -92,7 +85,7 @@ export function PaymentProofUploadArea({
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors",
+            "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors",
             isDragging
               ? "border-primary bg-primary/5"
               : "border-border hover:border-primary/50 hover:bg-muted/40",
@@ -103,7 +96,7 @@ export function PaymentProofUploadArea({
             <p className="text-sm font-semibold">Klik atau tarik file ke sini</p>
             <p className="text-xs text-muted-foreground">Format JPG/PNG, maksimal 1 MB</p>
           </div>
-        </div>
+        </button>
       )}
     </>
   );

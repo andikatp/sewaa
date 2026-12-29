@@ -23,7 +23,7 @@ interface CreateReviewModalProps {
 
 const MAX_COMMENT_LENGTH = 1000;
 
-export function CreateReviewModal({ booking, open, onOpenChange }: CreateReviewModalProps) {
+export function CreateReviewModal({ booking, open, onOpenChange }: Readonly<CreateReviewModalProps>) {
   const isMobile = useIsMobile();
   const reviewMutation = useCreateReview();
 
@@ -91,7 +91,7 @@ export function CreateReviewModal({ booking, open, onOpenChange }: CreateReviewM
         <div
           className="flex items-center gap-1"
           onMouseLeave={() => setHoverRating(0)}
-          role="radiogroup"
+          role="group"
           aria-label="Pilih rating"
         >
           {[1, 2, 3, 4, 5].map((value) => (
@@ -173,13 +173,18 @@ export function CreateReviewModal({ booking, open, onOpenChange }: CreateReviewM
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-150"
-      onClick={() => handleOpenChange(false)}
     >
-      <Card
-        className="w-full max-w-md shadow-xl animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="Tutup modal"
+        tabIndex={-1}
+        className="absolute inset-0 cursor-default"
+        onClick={() => handleOpenChange(false)}
+      />
+      <Card className="relative z-10 w-full max-w-md shadow-xl animate-in fade-in zoom-in-95 duration-150">
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold">Tulis Ulasan</h2>

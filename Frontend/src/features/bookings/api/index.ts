@@ -25,7 +25,7 @@ export const bookingApi = {
   create: (payload: CreateBookingPayload) => apiClient.post<never, Booking>("/bookings", payload),
 
   getAll: async (params?: BookingListParams, _signal?: AbortSignal): Promise<BookingListData> => {
-    // TODO: uncomment when bookings API is ready
+    // Mock data while bookings API is wired up:
     // return apiClient.get<never, BookingListData>("/bookings", {
     //   params,
     //   signal: _signal,

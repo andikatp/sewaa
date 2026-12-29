@@ -39,7 +39,7 @@ export function UploadPaymentProofModal({
   booking,
   open,
   onOpenChange,
-}: UploadPaymentProofModalProps) {
+}: Readonly<UploadPaymentProofModalProps>) {
   const isMobile = useIsMobile();
   const uploadMutation = useUploadPaymentProof();
 
@@ -196,13 +196,18 @@ export function UploadPaymentProofModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] animate-in fade-in duration-150"
-      onClick={() => handleOpenChange(false)}
     >
-      <Card
-        className="w-full max-w-md shadow-xl animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="Tutup modal"
+        tabIndex={-1}
+        className="absolute inset-0 cursor-default"
+        onClick={() => handleOpenChange(false)}
+      />
+      <Card className="relative z-10 w-full max-w-md shadow-xl animate-in fade-in zoom-in-95 duration-150">
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold">Upload Bukti Pembayaran</h2>

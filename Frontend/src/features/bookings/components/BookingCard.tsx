@@ -19,7 +19,7 @@ export function BookingCard({
   onCancelBooking,
   onViewProof,
   onWriteReview,
-}: BookingCardProps) {
+}: Readonly<BookingCardProps>) {
   const status = STATUS_CONFIG[booking.status];
 
   return (
