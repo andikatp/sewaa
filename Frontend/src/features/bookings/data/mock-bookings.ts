@@ -23,32 +23,32 @@ export const STATIC_USER = {
 };
 
 export const FILTER_TABS: { label: string; value: "ALL" | BookingStatus }[] = [
-  { label: "All", value: "ALL" },
-  { label: "Waiting Payment", value: "WAITING_FOR_PAYMENT" },
-  { label: "Processing", value: "PROCESSING" },
-  { label: "Completed", value: "COMPLETED" },
-  { label: "Canceled", value: "CANCELED" },
+  { label: "Semua", value: "ALL" },
+  { label: "Menunggu Pembayaran", value: "WAITING_FOR_PAYMENT" },
+  { label: "Diproses", value: "PROCESSING" },
+  { label: "Selesai", value: "COMPLETED" },
+  { label: "Dibatalkan", value: "CANCELED" },
 ];
 
 export const STATUS_CONFIG: Record<BookingStatus, { label: string; badgeClass: string }> = {
   WAITING_FOR_PAYMENT: {
-    label: "Waiting Payment",
+    label: "Menunggu Pembayaran",
     badgeClass: "border-transparent bg-orange-500/15 text-orange-600 dark:text-orange-400",
   },
   WAITING_FOR_PAYMENT_CONFIRMATION: {
-    label: "Under Review",
+    label: "Sedang Ditinjau",
     badgeClass: "border-transparent bg-blue-500/15 text-blue-600 dark:text-blue-400",
   },
   PROCESSING: {
-    label: "Processing",
+    label: "Diproses",
     badgeClass: "border-transparent bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
   },
   COMPLETED: {
-    label: "Completed",
+    label: "Selesai",
     badgeClass: "border-transparent bg-green-500/15 text-green-600 dark:text-green-400",
   },
   CANCELED: {
-    label: "Canceled",
+    label: "Dibatalkan",
     badgeClass: "border-transparent bg-red-500/15 text-red-600 dark:text-red-400",
   },
 };

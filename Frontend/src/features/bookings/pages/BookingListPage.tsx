@@ -76,8 +76,8 @@ function BookingListPage() {
       <main className="flex flex-col flex-1 min-w-0 gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">My Orders</h1>
-            <p className="text-sm text-muted-foreground">Your booking history</p>
+            <h1 className="text-2xl font-bold tracking-tight">Pesanan Saya</h1>
+            <p className="text-sm text-muted-foreground">Riwayat pemesanan kamu</p>
           </div>
 
           <DropdownMenu>
@@ -86,15 +86,15 @@ function BookingListPage() {
                 <Button variant="outline" size="sm" className="cursor-pointer rounded-full px-4" />
               }
             >
-              Sort: {sortOrder === "newest" ? "Newest" : "Oldest"}
+              Urutkan: {sortOrder === "newest" ? "Terbaru" : "Terlama"}
               <ChevronDown className="w-4 h-4 ml-1" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("newest")}>
-                Newest
+                Terbaru
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("oldest")}>
-                Oldest
+                Terlama
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -134,7 +134,7 @@ function BookingListPage() {
         ) : filteredBookings.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-sm text-center text-muted-foreground">
-              No bookings found for this status.
+              Belum ada pesanan untuk status ini.
             </CardContent>
           </Card>
         ) : (

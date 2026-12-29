@@ -55,22 +55,18 @@ export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
             <p className="mt-0.5 text-sm font-bold">{booking.checkInDate}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Duration</p>
-            <p className="mt-0.5 text-sm font-bold">
-              {booking.durationNights} {booking.durationNights === 1 ? "night" : "nights"}
-            </p>
+            <p className="text-muted-foreground">Durasi</p>
+            <p className="mt-0.5 text-sm font-bold">{booking.durationNights} malam</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Guests</p>
-            <p className="mt-0.5 text-sm font-bold">
-              {booking.guests} {booking.guests === 1 ? "guest" : "guests"}
-            </p>
+            <p className="text-muted-foreground">Tamu</p>
+            <p className="mt-0.5 text-sm font-bold">{booking.guests} tamu</p>
           </div>
         </div>
 
         <div>
           <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            Total Payment
+            Total Pembayaran
           </p>
           <p className="mt-0.5 text-xl font-extrabold tabular-nums">
             {formatCurrency(booking.totalPrice)}
@@ -78,7 +74,7 @@ export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
           {booking.paymentCountdown && (
             <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-orange-700 tabular-nums">
               <Clock className="size-3.5 shrink-0" />
-              <span>Payment expires in {booking.paymentCountdown}</span>
+              <span>Batas bayar dalam {booking.paymentCountdown}</span>
             </p>
           )}
         </div>
@@ -89,7 +85,7 @@ export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
               <Button
                 size="icon"
                 variant="destructive"
-                aria-label="Cancel booking"
+                aria-label="Batalkan pesanan"
                 className="shrink-0 cursor-pointer"
               >
                 <X />
@@ -99,37 +95,37 @@ export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
                 onClick={() => onUploadProof?.(booking)}
               >
                 <Upload />
-                Upload Payment Proof
+                Upload Bukti Bayar
               </Button>
             </div>
           )}
           {booking.status === "WAITING_FOR_PAYMENT_CONFIRMATION" && (
             <Button variant="outline" className="w-full cursor-pointer font-bold">
               <Eye />
-              View Payment Proof
+              Lihat Bukti Bayar
             </Button>
           )}
           {booking.status === "COMPLETED" && (
             <div className="grid grid-cols-2 gap-2">
               <Button className="w-full cursor-pointer font-bold">
                 <Star />
-                Write Review
+                Tulis Ulasan
               </Button>
               <Button variant="outline" className="w-full cursor-pointer font-bold">
                 <RotateCcw />
-                Book Again
+                Pesan Lagi
               </Button>
             </div>
           )}
           {booking.status === "CANCELED" && (
             <Button variant="outline" className="w-full cursor-pointer font-bold">
               <RotateCcw />
-              Book Again
+              Pesan Lagi
             </Button>
           )}
           {booking.status === "PROCESSING" && (
             <Button variant="outline" className="w-full cursor-pointer font-bold">
-              View Details
+              Lihat Detail
               <ChevronRight />
             </Button>
           )}

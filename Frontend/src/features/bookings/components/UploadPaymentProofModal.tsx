@@ -140,7 +140,7 @@ export function UploadPaymentProofModal({
             )}
           >
             <Clock className="size-3.5" />
-            {isExpired ? "Expired" : formatCountdown(remainingMs)}
+            {isExpired ? "Kedaluwarsa" : formatCountdown(remainingMs)}
           </div>
         </div>
         <div className="mt-3 flex items-baseline justify-between border-t border-border/60 pt-2.5">
@@ -184,7 +184,7 @@ export function UploadPaymentProofModal({
       <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl p-5">
           <SheetHeader className="mb-4 p-0 text-left">
-            <SheetTitle>Upload Payment Proof</SheetTitle>
+            <SheetTitle>Upload Bukti Pembayaran</SheetTitle>
           </SheetHeader>
           {content}
         </SheetContent>
@@ -205,12 +205,12 @@ export function UploadPaymentProofModal({
       >
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Upload Payment Proof</h2>
+            <h2 className="text-lg font-bold">Upload Bukti Pembayaran</h2>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Close modal"
+              aria-label="Tutup modal"
               className="cursor-pointer"
               onClick={() => handleOpenChange(false)}
             >

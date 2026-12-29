@@ -5,10 +5,10 @@ import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
 import { STATIC_USER } from "../data/mock-bookings";
 
-const SIDEBAR_ITEMS = ["Profile", "My Orders", "My Reviews", "Settings"];
+const SIDEBAR_ITEMS = ["Profil", "Pesanan Saya", "Ulasan Saya", "Pengaturan"];
 
 export function BookingSidebar() {
-  const [activeItem, setActiveItem] = useState("My Orders");
+  const [activeItem, setActiveItem] = useState("Pesanan Saya");
   const initials = STATIC_USER.name
     .split(" ")
     .map((part) => part[0])
@@ -53,7 +53,7 @@ export function BookingSidebar() {
           <Separator />
 
           <Button variant="ghost" className="cursor-pointer justify-start text-muted-foreground">
-            Log Out
+            Keluar
           </Button>
         </CardContent>
       </Card>
