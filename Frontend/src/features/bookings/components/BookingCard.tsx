@@ -8,9 +8,10 @@ import { STATUS_CONFIG, formatCurrency, type BookingCardItem } from "../data/moc
 interface BookingCardProps {
   booking: BookingCardItem;
   onUploadProof?: (booking: BookingCardItem) => void;
+  onWriteReview?: (booking: BookingCardItem) => void;
 }
 
-export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
+export function BookingCard({ booking, onUploadProof, onWriteReview }: BookingCardProps) {
   const status = STATUS_CONFIG[booking.status];
 
   return (
@@ -107,7 +108,10 @@ export function BookingCard({ booking, onUploadProof }: BookingCardProps) {
           )}
           {booking.status === "COMPLETED" && (
             <div className="grid grid-cols-2 gap-2">
-              <Button className="w-full cursor-pointer font-bold">
+              <Button
+                className="w-full cursor-pointer font-bold"
+                onClick={() => onWriteReview?.(booking)}
+              >
                 <Star />
                 Tulis Ulasan
               </Button>

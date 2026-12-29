@@ -24,6 +24,7 @@ import {
   UploadPaymentProofModal,
   type UploadPaymentProofTarget,
 } from "../components/UploadPaymentProofModal";
+import { CreateReviewModal, type ReviewTarget } from "../components/CreateReviewModal";
 import { FILTER_TABS, SAMPLE_BOOKINGS, type BookingCardItem } from "../data/mock-bookings";
 import { useBookings } from "../hooks/use-booking";
 import type { BookingStatus } from "../types";
@@ -36,6 +37,7 @@ function BookingListPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const [page, setPage] = useState(1);
   const [uploadTarget, setUploadTarget] = useState<UploadPaymentProofTarget | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
 
   const { data, isLoading } = useBookings({
     page,
@@ -152,6 +154,13 @@ function BookingListPage() {
                     paymentDeadline: item.paymentDeadline ?? "",
                   })
                 }
+                onWriteReview={(item) =>
+                  setReviewTarget({
+                    id: item.id,
+                    propertyName: item.propertyName,
+                    orderNumber: item.orderNumber,
+                  })
+                }
               />
             ))}
           </div>
@@ -204,6 +213,14 @@ function BookingListPage() {
         open={Boolean(uploadTarget)}
         onOpenChange={(open) => {
           if (!open) setUploadTarget(null);
+        }}
+      />
+
+      <CreateReviewModal
+        booking={reviewTarget}
+        open={Boolean(reviewTarget)}
+        onOpenChange={(open) => {
+          if (!open) setReviewTarget(null);
         }}
       />
     </div>

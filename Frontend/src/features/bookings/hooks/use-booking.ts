@@ -80,6 +80,7 @@ export function useCreateReview() {
       payload: CreateReviewPayload;
     }) => bookingApi.createReview(bookingId, payload),
     onSuccess: (_data, { bookingId }) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.allLists() });
       queryClient.invalidateQueries({ queryKey: bookingKeys.detail(bookingId) });
     },
   });
