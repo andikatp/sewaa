@@ -29,26 +29,26 @@ export const FILTER_TABS: { label: string; value: "ALL" | BookingStatus }[] = [
   { label: "Canceled", value: "CANCELED" },
 ];
 
-export const STATUS_CONFIG: Record<BookingStatus, { label: string; className: string }> = {
+export const STATUS_CONFIG: Record<BookingStatus, { label: string; badgeClass: string }> = {
   WAITING_FOR_PAYMENT: {
-    label: "WAITING PAYMENT",
-    className: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
+    label: "Waiting Payment",
+    badgeClass: "border-transparent bg-orange-500/15 text-orange-600 dark:text-orange-400",
   },
   WAITING_FOR_PAYMENT_CONFIRMATION: {
-    label: "WAITING CONFIRMATION",
-    className: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
+    label: "Under Review",
+    badgeClass: "border-transparent bg-blue-500/15 text-blue-600 dark:text-blue-400",
   },
   PROCESSING: {
-    label: "PROCESSING",
-    className: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200",
+    label: "Processing",
+    badgeClass: "border-transparent bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
   },
   COMPLETED: {
-    label: "COMPLETED",
-    className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+    label: "Completed",
+    badgeClass: "border-transparent bg-green-500/15 text-green-600 dark:text-green-400",
   },
   CANCELED: {
-    label: "CANCELED",
-    className: "bg-muted text-muted-foreground",
+    label: "Canceled",
+    badgeClass: "border-transparent bg-red-500/15 text-red-600 dark:text-red-400",
   },
 };
 

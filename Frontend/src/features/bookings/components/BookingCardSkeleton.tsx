@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function BookingCardSkeleton() {
   return (
-    <Card className="overflow-hidden">
+    <Card>
       <CardContent className="flex flex-col gap-3">
         <Skeleton className="w-full rounded-lg h-36" />
 

@@ -76,14 +76,24 @@ function BookingListPage() {
 
           <DropdownMenu>
             <DropdownMenuTrigger
-              render={<Button variant="outline" size="sm" className="rounded-full" />}
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer rounded-full bg-card px-4 font-medium text-foreground shadow-xs hover:bg-muted"
+                />
+              }
             >
               Sort: {sortOrder === "newest" ? "Newest" : "Oldest"}
               <ChevronDown className="w-4 h-4 ml-1" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setSortOrder("newest")}>Newest</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortOrder("oldest")}>Oldest</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("newest")}>
+                Newest
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => setSortOrder("oldest")}>
+                Oldest
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -106,7 +116,7 @@ function BookingListPage() {
             <ToggleGroupItem
               key={tab.value}
               value={tab.value}
-              className="px-3 rounded-full data-pressed:bg-primary data-pressed:text-primary-foreground"
+              className="cursor-pointer rounded-full bg-card px-4 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:font-semibold data-pressed:text-primary-foreground data-pressed:shadow-sm"
             >
               {tab.label}
             </ToggleGroupItem>

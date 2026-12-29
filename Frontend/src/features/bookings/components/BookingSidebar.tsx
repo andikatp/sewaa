@@ -18,7 +18,7 @@ export function BookingSidebar() {
 
   return (
     <aside className="hidden w-64 shrink-0 md:block">
-      <Card className="h-fit">
+      <Card className="sticky top-20 h-fit">
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Avatar>
@@ -42,7 +42,7 @@ export function BookingSidebar() {
               <Button
                 key={label}
                 variant={activeItem === label ? "default" : "ghost"}
-                className="justify-start"
+                className="cursor-pointer justify-start"
                 onClick={() => setActiveItem(label)}
               >
                 {label}
@@ -52,7 +52,7 @@ export function BookingSidebar() {
 
           <Separator />
 
-          <Button variant="ghost" className="justify-start text-muted-foreground">
+          <Button variant="ghost" className="cursor-pointer justify-start text-muted-foreground">
             Log Out
           </Button>
         </CardContent>
