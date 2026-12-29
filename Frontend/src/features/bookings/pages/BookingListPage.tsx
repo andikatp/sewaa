@@ -77,11 +77,7 @@ function BookingListPage() {
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer rounded-full bg-card px-4 font-medium text-foreground shadow-xs hover:bg-muted"
-                />
+                <Button variant="outline" size="sm" className="cursor-pointer rounded-full px-4" />
               }
             >
               Sort: {sortOrder === "newest" ? "Newest" : "Oldest"}
@@ -116,7 +112,7 @@ function BookingListPage() {
             <ToggleGroupItem
               key={tab.value}
               value={tab.value}
-              className="cursor-pointer rounded-full bg-card px-4 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:font-semibold data-pressed:text-primary-foreground data-pressed:shadow-sm"
+              className="cursor-pointer rounded-full px-4 text-muted-foreground data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
             >
               {tab.label}
             </ToggleGroupItem>

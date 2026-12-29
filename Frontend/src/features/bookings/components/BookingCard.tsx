@@ -89,44 +89,44 @@ export function BookingCard({ booking }: BookingCardProps) {
                 size="icon"
                 variant="destructive"
                 aria-label="Cancel booking"
-                className="shrink-0 cursor-pointer rounded-lg"
+                className="shrink-0 cursor-pointer"
               >
-                <X className="size-4" />
+                <X />
               </Button>
-              <Button className="flex-1 cursor-pointer rounded-lg font-bold">
-                <Upload className="size-4" />
+              <Button className="flex-1 cursor-pointer font-bold">
+                <Upload />
                 Upload Payment Proof
               </Button>
             </div>
           )}
           {booking.status === "WAITING_FOR_PAYMENT_CONFIRMATION" && (
-            <Button variant="outline" className="w-full cursor-pointer rounded-lg font-bold">
-              <Eye className="size-4" />
+            <Button variant="outline" className="w-full cursor-pointer font-bold">
+              <Eye />
               View Payment Proof
             </Button>
           )}
           {booking.status === "COMPLETED" && (
             <div className="grid grid-cols-2 gap-2">
-              <Button className="w-full cursor-pointer rounded-lg font-bold">
-                <Star className="size-4" />
+              <Button className="w-full cursor-pointer font-bold">
+                <Star />
                 Write Review
               </Button>
-              <Button variant="outline" className="w-full cursor-pointer rounded-lg font-bold">
-                <RotateCcw className="size-4" />
+              <Button variant="outline" className="w-full cursor-pointer font-bold">
+                <RotateCcw />
                 Book Again
               </Button>
             </div>
           )}
           {booking.status === "CANCELED" && (
-            <Button variant="outline" className="w-full cursor-pointer rounded-lg font-bold">
-              <RotateCcw className="size-4" />
+            <Button variant="outline" className="w-full cursor-pointer font-bold">
+              <RotateCcw />
               Book Again
             </Button>
           )}
           {booking.status === "PROCESSING" && (
-            <Button variant="outline" className="w-full cursor-pointer rounded-lg font-bold">
+            <Button variant="outline" className="w-full cursor-pointer font-bold">
               View Details
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </Button>
           )}
         </div>
