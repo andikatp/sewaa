@@ -15,6 +15,11 @@ export type AuthUser = {
   provider: "EMAIL" | "GOOGLE";
   pendingEmail: string | null;
 };
+export type TenantRegisterPayload = {
+  fullName: string;
+  email: string;
+  businessName: string;
+};
 
 export class ApiError extends Error {
   status?: number;
@@ -189,4 +194,15 @@ export async function getMe(): Promise<AuthUser | null> {
 export async function logoutUser() {
   if (!API) return localStorage.removeItem(MOCK_KEY);
   return post("/auth/logout", {});
+}
+
+export async function registerTenant(payload: TenantRegisterPayload) {
+  if (!API) return mockDelay();
+  return post(
+    "/auth/register",
+    { ...payload, role: "TENANT" },
+    {
+      409: "Email sudah terdaftar. Silakan masuk.",
+    },
+  );
 }

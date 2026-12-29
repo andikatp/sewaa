@@ -76,12 +76,22 @@ export default function RegisterPage() {
       subtitle={sentTo ? undefined : "Daftar gratis, tanpa biaya."}
       footer={
         sentTo ? undefined : (
-          <>
-            Sudah punya akun?{" "}
-            <Link to="/login" className="font-semibold text-primary">
-              Masuk
-            </Link>
-          </>
+          <div className="space-y-2">
+            <p>
+              Sudah punya akun?{" "}
+              <Link to="/login" className="font-semibold text-primary">
+                Masuk
+              </Link>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Ingin menyewakan properti?{" "}
+              <Link
+                to="/register/tenant"
+                className="font-semibold text-primary">
+                Daftar sebagai pemilik
+              </Link>
+            </p>
+          </div>
         )
       }>
       {sentTo ? (

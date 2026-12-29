@@ -39,8 +39,9 @@ export default function LoginPage() {
     setUnverified("");
     const email = v.email.toLowerCase();
     try {
-      setUser(await loginUser({ email, password: v.password }));
-      void navigate("/");
+      const user = await loginUser({ email, password: v.password });
+      setUser(user);
+      void navigate(user.role === "TENANT" ? "/tenant/dashboard" : "/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 403)
         return setUnverified(email);
