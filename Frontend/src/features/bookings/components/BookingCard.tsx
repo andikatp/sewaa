@@ -8,6 +8,7 @@ import { STATUS_CONFIG, formatCurrency, type BookingCardItem } from "../data/moc
 interface BookingCardProps {
   booking: BookingCardItem;
   onUploadProof?: (booking: BookingCardItem) => void;
+  onCancelBooking?: (booking: BookingCardItem) => void;
   onViewProof?: (booking: BookingCardItem) => void;
   onWriteReview?: (booking: BookingCardItem) => void;
 }
@@ -15,6 +16,7 @@ interface BookingCardProps {
 export function BookingCard({
   booking,
   onUploadProof,
+  onCancelBooking,
   onViewProof,
   onWriteReview,
 }: BookingCardProps) {
@@ -94,6 +96,7 @@ export function BookingCard({
                 variant="destructive"
                 aria-label="Batalkan pesanan"
                 className="shrink-0 cursor-pointer"
+                onClick={() => onCancelBooking?.(booking)}
               >
                 <X />
               </Button>

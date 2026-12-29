@@ -21,6 +21,7 @@ import {
   ViewPaymentProofModal,
   type PaymentProofPreviewTarget,
 } from "../components/ViewPaymentProofModal";
+import { CancelBookingModal, type CancelBookingTarget } from "../components/CancelBookingModal";
 import { FILTER_TABS, SAMPLE_BOOKINGS, type BookingCardItem } from "../data/mock-bookings";
 import { useBookings } from "../hooks/use-booking";
 import type { BookingStatus } from "../types";
@@ -35,6 +36,7 @@ function BookingListPage() {
   const [proofPreviewTarget, setProofPreviewTarget] = useState<PaymentProofPreviewTarget | null>(
     null,
   );
+  const [cancelTarget, setCancelTarget] = useState<CancelBookingTarget | null>(null);
 
   const { data, isLoading } = useBookings({
     page,
@@ -127,6 +129,14 @@ function BookingListPage() {
                     paymentDeadline: item.paymentDeadline ?? "",
                   })
                 }
+                onCancelBooking={(item) =>
+                  setCancelTarget({
+                    id: item.id,
+                    propertyName: item.propertyName,
+                    orderNumber: item.orderNumber,
+                    totalPrice: item.totalPrice,
+                  })
+                }
                 onViewProof={(item) =>
                   setProofPreviewTarget({
                     propertyName: item.propertyName,
@@ -210,6 +220,14 @@ function BookingListPage() {
         open={Boolean(proofPreviewTarget)}
         onOpenChange={(open) => {
           if (!open) setProofPreviewTarget(null);
+        }}
+      />
+
+      <CancelBookingModal
+        booking={cancelTarget}
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => {
+          if (!open) setCancelTarget(null);
         }}
       />
     </div>
