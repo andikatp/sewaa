@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { z } from "zod";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import AuthLayout from "./AuthLayout";
 import AuthForm from "./AuthForm";
-import FieldError from "./FieldError";
+import BasicRegisterFields from "./BasicRegisterFields";
 import RegisterFooter from "./RegisterFooter";
 import VerifyEmailSent from "./VerifyEmailSent";
 import { useAuthForm } from "./useAuthForm";
@@ -52,31 +50,7 @@ export default function RegisterPage() {
           serverError={serverError}
           onSubmit={submit}
           submitLabel="Daftar">
-          <div className="space-y-1.5">
-            <Label htmlFor="fullName">Nama lengkap</Label>
-            <Input
-              id="fullName"
-              autoComplete="name"
-              placeholder="John Doe"
-              className="h-11"
-              aria-invalid={!!errors.fullName}
-              {...form.register("fullName")}
-            />
-            <FieldError message={errors.fullName?.message} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="nama@email.com"
-              className="h-11"
-              aria-invalid={!!errors.email}
-              {...form.register("email")}
-            />
-            <FieldError message={errors.email?.message} />
-          </div>
+          <BasicRegisterFields register={form.register} errors={errors} />
           <p className="text-center text-xs text-muted-foreground">
             Link verifikasi akan dikirim ke email Anda untuk mengatur password.
           </p>
