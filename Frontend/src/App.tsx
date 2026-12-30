@@ -16,6 +16,15 @@ import BookingListPage from "./features/bookings/pages/BookingListPage.tsx";
 import LandingPage from "./features/home/LandingPage.tsx";
 import ProfilePage from "./features/profile/ProfilePage.tsx";
 import VerifyEmailChangePage from "./features/profile/VerifyEmailChangePage.tsx";
+import TenantDashboard from "./features/tenant/TenantDashboard.tsx";
+import OverviewPage from "./features/tenant/pages/OverviewPage.tsx";
+import PropertiesPage from "./features/tenant/pages/PropertiesPage.tsx";
+import PropertyDetailPage from "./features/tenant/pages/PropertyDetailPage.tsx";
+import OrdersPage from "./features/tenant/pages/OrdersPage.tsx";
+import OrderDetailPage from "./features/tenant/pages/OrderDetailPage.tsx";
+import ReviewsPage from "./features/tenant/pages/ReviewsPage.tsx";
+import AvailabilityPage from "./features/tenant/pages/AvailabilityPage.tsx";
+import ReportsPage from "./features/tenant/pages/ReportsPage.tsx";
 
 function App() {
   const loadSession = useAuth((s) => s.loadSession);
@@ -45,6 +54,17 @@ function App() {
         />
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/tenant" element={<TenantDashboard />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="properties" element={<PropertiesPage />} />
+            <Route path="properties/:id" element={<PropertyDetailPage />} />
+
+            <Route path="availability" element={<AvailabilityPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:id" element={<OrderDetailPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+          </Route>
         </Route>
         <Route path="/bookings" element={<BookingListPage />} />
       </Routes>

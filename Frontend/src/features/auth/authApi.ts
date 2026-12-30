@@ -127,11 +127,12 @@ async function mockLogin({ email, password }: LoginPayload): Promise<AuthUser> {
     throw new ApiError("Email belum terverifikasi.", 403);
   if (password === "wrongpass")
     throw new ApiError("Email atau password salah.", 401);
+  const isTenant = email.includes("tenant");
   const user: AuthUser = {
-    id: "mock-user",
-    fullName: email.split("@")[0],
+    id: isTenant ? "mock-tenant" : "mock-user",
+    fullName: isTenant ? "Bali Sewa Properti" : email.split("@")[0],
     email,
-    role: "USER",
+    role: isTenant ? "TENANT" : "USER",
     isVerified: !email.startsWith("pending"),
     avatarUrl: null,
     provider: email.startsWith("google") ? "GOOGLE" : "EMAIL",
