@@ -9,6 +9,7 @@ import { useAuth } from "./features/auth/authStore";
 import ConfirmResetPasswordPage from "./features/auth/ConfirmResetPasswordPage.tsx";
 import LoginPage from "./features/auth/LoginPage.tsx";
 import RegisterPage from "./features/auth/RegisterPage.tsx";
+import TenantRegisterPage from "./features/auth/TenantRegisterPage.tsx";
 import ResetPasswordPage from "./features/auth/ResetPasswordPage.tsx";
 import VerifyPage from "./features/auth/VerifyPage.tsx";
 import BookingListPage from "./features/bookings/pages/BookingListPage.tsx";
@@ -30,11 +31,18 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/register/tenant" element={<TenantRegisterPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/reset-password/confirm" element={<ConfirmResetPasswordPage />} />
-        <Route path="/profile/verify-email" element={<VerifyEmailChangePage />} />
+        <Route
+          path="/reset-password/confirm"
+          element={<ConfirmResetPasswordPage />}
+        />
+        <Route
+          path="/profile/verify-email"
+          element={<VerifyEmailChangePage />}
+        />
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
