@@ -41,12 +41,12 @@ export default function SalesReport() {
   const [month, setMonth] = useState("ALL");
 
   const months = useMemo(
-    () =>
-      Array.from(new Set(orders.map((o) => o.checkIn.slice(0, 7))))
-        .sort()
-        .reverse(),
-    [orders],
-  );
+  () =>
+    Array.from(new Set(orders.map((o) => o.checkIn.slice(0, 7)))).sort(
+      (a, b) => b.localeCompare(a),
+    ),
+  [orders],
+);
 
   const paid = useMemo(
     () =>

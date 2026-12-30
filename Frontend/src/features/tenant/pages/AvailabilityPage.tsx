@@ -76,12 +76,18 @@ export default function AvailabilityPage() {
             description={`${room.name} · Rp ${room.price.toLocaleString("id-ID")}/malam`}>
             <div className="mb-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-3 rounded-full bg-destructive/30" />
-                Diblokir
+                <span
+                  className="size-3 rounded-full bg-destructive/30"
+                  aria-hidden="true"
+                />
+                <span>Diblokir</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-3 rounded-full bg-secondary/50" />
-                Peak rate
+                <span
+                  className="size-3 rounded-full bg-secondary/50"
+                  aria-hidden="true"
+                />
+                <span>Peak rate</span>
               </span>
             </div>
             <AvailabilityCalendar

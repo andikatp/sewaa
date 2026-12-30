@@ -7,7 +7,7 @@ export default function TenantDashboard() {
   const status = useAuth((s) => s.status);
 
   if (status === "loading") return null;
-  if (!user || user.role !== "TENANT") return <Navigate to="/" replace />;
+  if (user?.role !== "TENANT") return <Navigate to="/" replace />;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-4">
